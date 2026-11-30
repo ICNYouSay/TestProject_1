@@ -71,7 +71,7 @@ public class GameLauncher : MonoBehaviour, INetworkRunnerCallbacks
 
     public async void JoinOrCreateRoom(string roomName)
     {
-
+        GameData.UIActive = false;
         await runner.StartGame(new StartGameArgs
         {
             GameMode = GameMode.Shared, // ã§óLÉÇÅ[Éh

@@ -6,4 +6,6 @@ public class GameData
     public static int SelectedCharacterIndex = 0;
 
     public static int[] EquippedAbilities = new int[5] { -1, -1, -1, -1, -1 }; // ‰Šú’l‚Í-1i–¢‘•”õj
+
+    public static bool UIActive = true;
 }
