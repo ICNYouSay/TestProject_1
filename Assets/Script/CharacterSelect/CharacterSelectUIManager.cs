@@ -408,8 +408,9 @@ public class CharacterSelectUIManager : MonoBehaviour
 		// 選択中のアビリティスロットに装備するアビリティを設定する
 		GameData.EquippedAbilities[EquipAbilityIndex] = index;
 
+		abilityEquipedButtons[EquipAbilityIndex].image.sprite = allAbilityData[index].abilityIcon;
 
-	}
+    }
 
 	public void OnClickOKButton()
 	{
