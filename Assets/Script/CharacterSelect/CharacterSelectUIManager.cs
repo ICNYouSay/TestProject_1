@@ -135,10 +135,41 @@ public class CharacterSelectUIManager : MonoBehaviour
 		OnControllerInput();
 
 		UpdateCursorPos();
+
+		if (GameData.UIActive)
+		{
+			ShowAllUI();
+        }
+		else
+		{
+			HideAllUI();
+        }
 	}
 
-	// このシーンをコントローラーで操作するための関数
-	public void OnControllerInput()
+	// 全UIの表示をOFFにする関数
+	void HideAllUI()
+	{
+		if (okButton != null) okButton.SetActive(false);
+		if (characterChangeButton != null) characterChangeButton.SetActive(false);
+		if (abilityChangeButton != null) abilityChangeButton.SetActive(false);
+		if (statusPanel != null) statusPanel.SetActive(false);
+		if (characterList != null) characterList.SetActive(false);
+		if (abilityList != null) abilityList.SetActive(false);
+    }
+
+    // 全UIの表示をONにする関数
+	void ShowAllUI()
+    {
+        if (okButton != null) okButton.SetActive(true);
+        if (characterChangeButton != null) characterChangeButton.SetActive(true);
+        if (abilityChangeButton != null) abilityChangeButton.SetActive(true);
+        if (statusPanel != null) statusPanel.SetActive(true);
+        if (characterList != null) characterList.SetActive(true);
+        if (abilityList != null) abilityList.SetActive(true);
+    }
+
+    // このシーンをコントローラーで操作するための関数
+    public void OnControllerInput()
 	{
 		if (gamepad == null) return;
 

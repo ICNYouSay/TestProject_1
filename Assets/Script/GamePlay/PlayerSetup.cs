@@ -4,9 +4,9 @@ using UnityEngine.UI;
 
 public class PlayerSetup : NetworkBehaviour
 {
-    [SerializeField] private CharacterData[] allCharacterData; // 全キャラのデータを入れておく
-    [SerializeField] private AbilityData[] allAbilityData; // 全アビのデータを入れておく
-    [SerializeField] private Transform modelContainer;        // 見た目モデルを配置する親オブジェクト
+    [SerializeField] private CharacterData[] allCharacterData;  // 全キャラのデータを入れておくs
+    [SerializeField] private AbilityList abilityList;           // 全アビのデータを入れておく
+    [SerializeField] private Transform modelContainer;          // 見た目モデルを配置する親オブジェクト
 
     [Header("プレイヤーコントローラー")]
     [SerializeField]
@@ -15,7 +15,7 @@ public class PlayerSetup : NetworkBehaviour
     // どのキャラを選んだかを同期する変数
     [Networked] public int SelectedCharacterID { get; set; }
 
-    public Button EquippedAbilities;
+    public Button[] EquippedAbilities;
 
     //プレイヤーステータス
     [SerializeField]
@@ -27,6 +27,15 @@ public class PlayerSetup : NetworkBehaviour
         if (Object.HasInputAuthority)
         {
             SelectedCharacterID = GameData.SelectedCharacterIndex;
+
+            for (int i = 0; i < GameData.EquippedAbilities.Length; i++)
+            {
+                int abilityIndex = GameData.EquippedAbilities[i];
+                if (abilityIndex >= 0 && abilityIndex < abilityList.abilities.Length)
+                {
+                    GameObject.FindGameObjectWithTag("AbilityList").GetComponent<EquipAbilityManager>().SetEquipAbility(i, abilityList.abilities[abilityIndex].abilityIcon);
+                }
+            }
         }
 
         // 部屋に入った瞬間（またはIDが決まった瞬間）に見た目を生成
@@ -53,5 +62,7 @@ public class PlayerSetup : NetworkBehaviour
         }
 
         playerController.transform.position = new Vector3(Random.Range(-1f, 1f), 0, Random.Range(-1f, 1f));
+
+        GameData.UIActive = true;
     }
 }
