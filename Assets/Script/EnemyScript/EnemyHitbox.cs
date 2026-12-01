@@ -108,12 +108,22 @@ public class EnemyHitbox : MonoBehaviour
         {
             // プレイヤーのステータススクリプトを取得
             PlayerStatus player = other.GetComponentInParent<PlayerStatus>();
+
             if (player != null)
             {
-                // TakeDamegeを呼ぶ
+                // 無敵状態ならダメージを与えずログだけ出す
+                if (player.isInvincible)
+                {
+                    Debug.Log("【攻撃防御】プレイヤーは無敵状態のため攻撃を防いだ！");
+                    return;
+                }
+
+                // ダメージ処理
                 player.TakeDamage(attackDamage);
+
                 Debug.Log($"【被弾】プレイヤーに {attackDamage} ダメージ！");
             }
         }
     }
+
 }

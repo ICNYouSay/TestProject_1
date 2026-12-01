@@ -1,6 +1,7 @@
 using Fusion;
 using UnityEngine;
 using UnityEngine.Rendering.VirtualTexturing;
+using System.Collections; 
 
 //プレイヤーのステータスを管理するクラス
 public class PlayerStatus : MonoBehaviour
@@ -16,6 +17,10 @@ public class PlayerStatus : MonoBehaviour
     [Header("アビリティ一覧を保管してるSO")]
     [SerializeField]
     private AbilityList abilityList;
+
+    [Header("無敵フラグ")]
+    public bool isInvincible = false;  
+    private Coroutine invincibleCoroutine; // プレイヤーが無敵かどうか
 
     //=================================
     //ネットワーク同期するステータス
@@ -50,6 +55,7 @@ public class PlayerStatus : MonoBehaviour
             return baseDefence + buffManager.GetDefenceBuff();
         }
     }
+
 
 
     //========================
@@ -97,6 +103,13 @@ public class PlayerStatus : MonoBehaviour
     //--------------------
     public void TakeDamage(float damage)
     {
+        // 無敵状態ならダメージを一切受け付けない
+        if (isInvincible)
+        {
+            Debug.Log("無敵状態でダメージを防いだ");
+            return;
+        }
+
         // 最低1ダメージ保証
         float finalDamage = Mathf.Max(1, damage - Defence);
 
@@ -129,6 +142,34 @@ public class PlayerStatus : MonoBehaviour
     public bool IsDead()
     {
         return currentHP <= 0;
+    }
+
+    //========================
+    // 一定時間無敵にする処理
+    //========================
+    public void SetInvincible(float duration)
+    {
+        // すでに無敵時間の処理が動いていたら停止
+        if (invincibleCoroutine != null)
+        {
+            StopCoroutine(invincibleCoroutine);
+        }
+
+        invincibleCoroutine = StartCoroutine(InvincibleCoroutine(duration));
+    }
+
+    private IEnumerator InvincibleCoroutine(float duration)
+    {
+        isInvincible = true;
+
+        Debug.Log("無敵状態開始");
+
+        yield return new WaitForSeconds(duration);
+
+        isInvincible = false;
+        invincibleCoroutine = null;
+
+        Debug.Log("無敵状態終了");
     }
 
     //========================
