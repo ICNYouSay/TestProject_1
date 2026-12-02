@@ -1892,6 +1892,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2100000, guid: f73ab9c92662c8f42ae09b57b2812788, type: 2}
     - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
+      propertyPath: waveCount
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
       propertyPath: enemyPrefab
       value: 
       objectReference: {fileID: 7672473388129497341, guid: 5f8c2de4d1e53c94ea35ece6ec8092bc, type: 3}
@@ -4079,7 +4083,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1874011459
 Transform:
   m_ObjectHideFlags: 0

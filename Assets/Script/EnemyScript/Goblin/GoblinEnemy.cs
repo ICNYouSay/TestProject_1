@@ -124,11 +124,15 @@ public class GoblinEnemy : SoldierEnemy
                 player.transform.position
             );
 
+            Debug.Log($"ゴブリンとプレイヤーの距離：{distance:F2} / 索敵範囲：{detectionRange}");
+
             if (distance < nearestDistance)
             {
                 nearestDistance = distance;
                 nearest = player.transform;
             }
+
+            Debug.Log($"[位置確認] Goblin={transform.position} / Player={player.transform.position}");
         }
 
         targetPlayer = nearest;
@@ -168,6 +172,7 @@ public class GoblinEnemy : SoldierEnemy
         if (direction.sqrMagnitude > 1f)
             direction.Normalize();
 
+        Debug.Log($"[GoblinMove] direction={direction}");
         networkCC.Move(direction);
     }
 
