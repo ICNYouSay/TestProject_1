@@ -1,0 +1,237 @@
+
+using UnityEngine;
+using Fusion;
+
+// ゴブリン共通の処理
+public class GoblinEnemy : SoldierEnemy
+{
+    [Header("ネットワーク移動")]
+    [SerializeField]
+    private NetworkCharacterController networkCC;
+
+    [Header("Animator")]
+    [SerializeField]
+    private Animator animator;
+
+    [SerializeField]
+    private string idleAnimationName = "Idol";
+
+    [SerializeField]
+    private string walkAnimationName = "walk";
+
+    [SerializeField]
+    private string attackTriggerName = "Attack";
+
+    [Header("索敵設定")]
+    [SerializeField]
+    private float detectionRange = 8f;
+
+    [Header("追跡制限")]
+    [SerializeField]
+    private float chaseLimit = 12f;
+
+    [Header("攻撃アニメーション")]
+    [SerializeField]
+    private float attackDuration = 0.67f;
+
+    private Vector3 homePosition;
+    private Transform targetPlayer;
+    private float networkDeltaTime;
+
+    private GoblinChaseState chaseState;
+    private GoblinReturnState returnState;
+
+    public NetworkCharacterController NetworkCC => networkCC;
+    public Vector3 HomePosition => homePosition;
+    public Transform TargetPlayer => targetPlayer;
+
+    public float DetectionRange => detectionRange;
+    public float ChaseLimit => chaseLimit;
+    public float AttackRange => attackRange;
+    public float AttackDuration => attackDuration;
+    public float NetworkDeltaTime => networkDeltaTime;
+
+    protected override void Awake()
+    {
+        base.Awake();
+
+        if (networkCC == null)
+            networkCC = GetComponent<NetworkCharacterController>();
+
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
+
+        // ゴブリン専用Stateを生成
+        idleState = new GoblinIdleState();
+        attackState = new GoblinAttackState();
+
+        chaseState = new GoblinChaseState();
+        returnState = new GoblinReturnState();
+
+        // ゴブリン専用Transition
+        transition = new GoblinTransition();
+    }
+
+    protected override void Start()
+    {
+        homePosition = transform.position;
+
+        base.Start();
+    }
+
+    // FusionのネットワークTickから呼び出す
+    public void NetworkTick(float deltaTime)
+    {
+        networkDeltaTime = deltaTime;
+
+        stateMachine.Update(this);
+        stateMachine.FixedUpdate(this);
+    }
+
+    // Unity標準Updateによる二重実行を防止
+    protected override void Update()
+    {
+        if (HPBar != null)
+        {
+            GameObject mainCam =
+                GameObject.FindGameObjectWithTag("MainCamera");
+
+            if (mainCam != null)
+                HPBar.transform.LookAt(mainCam.transform);
+        }
+    }
+
+    protected override void FixedUpdate()
+    {
+        // AI更新はGoblinNetworkDriverに任せる
+    }
+
+    // 最も近い索敵範囲内のプレイヤーを取得
+    public Transform FindNearestPlayer()
+    {
+        GameObject[] players =
+            GameObject.FindGameObjectsWithTag("Player");
+
+        Debug.Log($"索敵中：Playerタグの数 = {players.Length}");
+
+        Transform nearest = null;
+        float nearestDistance = detectionRange;
+
+        foreach (GameObject player in players)
+        {
+            float distance = Vector3.Distance(
+                transform.position,
+                player.transform.position
+            );
+
+            if (distance < nearestDistance)
+            {
+                nearestDistance = distance;
+                nearest = player.transform;
+            }
+        }
+
+        targetPlayer = nearest;
+        return targetPlayer;
+    }
+
+    public float GetDistanceToPlayer()
+    {
+        if (targetPlayer == null)
+            return Mathf.Infinity;
+
+        return Vector3.Distance(
+            transform.position,
+            targetPlayer.position
+        );
+    }
+
+    public float GetDistanceFromHome()
+    {
+        return Vector3.Distance(
+            transform.position,
+            homePosition
+        );
+    }
+
+    public GoblinChaseState ChaseState => chaseState;
+    public GoblinReturnState ReturnState => returnState;
+
+    // ネットワーク移動
+    public void MoveNetwork(Vector3 direction)
+    {
+        if (networkCC == null)
+            return;
+
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude > 1f)
+            direction.Normalize();
+
+        networkCC.Move(direction);
+    }
+
+    public void StopNetworkMove()
+    {
+        MoveNetwork(Vector3.zero);
+    }
+
+    // 移動停止
+    public override void StopMove()
+    {
+        StopNetworkMove();
+    }
+
+    // 攻撃
+    public override void Attack()
+    {
+        if (!attackFinished)
+            return;
+
+        Transform target = FindNearestPlayer();
+
+        if (target == null)
+            return;
+
+        if (Vector3.Distance(transform.position, target.position)
+            > attackRange)
+        {
+            return;
+        }
+
+        attackFinished = false;
+
+        if (enemyHitbox != null)
+            enemyHitbox.TriggerAttack();
+
+        Debug.Log("ゴブリン攻撃開始");
+    }
+
+    // 攻撃終了
+    public void FinishAttack()
+    {
+        attackFinished = true;
+    }
+
+    // アニメーション
+    public override void PlayIdleAnimation()
+    {
+        if (animator != null)
+            animator.Play(idleAnimationName);
+    }
+
+    public void PlayWalkAnimation()
+    {
+        if (animator != null)
+            animator.Play(walkAnimationName);
+    }
+
+    public override void PlayAttackAnimation()
+    {
+        if (animator != null)
+        {
+            animator.ResetTrigger(attackTriggerName);
+            animator.SetTrigger(attackTriggerName);
+        }
+    }
+}

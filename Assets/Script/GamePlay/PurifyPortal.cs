@@ -1,8 +1,9 @@
+
 using Effekseer;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-
+using Fusion;
 
 public class PortalSystem : MonoBehaviour
 {
@@ -43,6 +44,9 @@ public class PortalSystem : MonoBehaviour
     private int SpwanCount = 0;
     private int nowSpwan = 5;
 
+    private NetworkRunner runner;
+    private Coroutine spawnCoroutine;
+
     //=========================
     // 初期化
     //=========================
@@ -78,7 +82,6 @@ public class PortalSystem : MonoBehaviour
         // ゲーム開始時に敵を召喚
         //-------------------------
         SpawnWave();
-
     }
 
     //=========================
@@ -86,6 +89,25 @@ public class PortalSystem : MonoBehaviour
     //=========================
     void Update()
     {
+        // Runnerがまだ取得できていない場合は取得する
+        if (runner == null || !runner.IsRunning)
+        {
+            runner = FindObjectOfType<NetworkRunner>();
+            return;
+        }
+
+        // Shared ModeではMaster Clientだけが敵を管理する
+        if (!runner.IsSharedModeMasterClient)
+        {
+            return;
+        }
+
+        // 敵の召喚中は全滅判定を行わない
+        if (spawnCoroutine != null)
+        {
+            return;
+        }
+
         //-------------------------
         // 浄化中なら敵の監視は不要
         //-------------------------
@@ -95,25 +117,11 @@ public class PortalSystem : MonoBehaviour
         }
 
         //-------------------------
-        // デバッグ用
-        //-------------------------
-        //if (Input.GetKeyDown(KeyCode.P))
-        //{
-        //    foreach (GameObject enemy in activeEnemies)
-        //    {
-        //        if (enemy != null)
-        //        {
-        //            Destroy(enemy);
-        //        }
-        //    }
-        //}
-
-        //-------------------------
         // リストの掃除
         //-------------------------
         activeEnemies.RemoveAll(enemy =>
         {
-            if (enemy == null) return true; // すでに消滅した敵
+            if (enemy == null) return true;
 
             // 敵がEnemyBaseを持っていてすでに死んでいるならリストから外す
             EnemyBase eb = enemy.GetComponent<EnemyBase>();
@@ -139,54 +147,132 @@ public class PortalSystem : MonoBehaviour
     //=========================
     void SpawnWave()
     {
+        if (spawnCoroutine != null)
+        {
+            return;
+        }
+
+        spawnCoroutine = StartCoroutine(SpawnWaveCoroutine());
+    }
+
+    IEnumerator SpawnWaveCoroutine()
+    {
+        // Runnerが見つかり、起動するまで待機
+        while (true)
+        {
+            if (runner == null)
+            {
+                runner = FindObjectOfType<NetworkRunner>();
+            }
+
+            if (runner != null && runner.IsRunning)
+            {
+                break;
+            }
+
+            yield return null;
+        }
+
+        // Master Client以外は敵を生成しない
+        if (!runner.IsSharedModeMasterClient)
+        {
+            spawnCoroutine = null;
+            yield break;
+        }
+
         //-------------------------
-        // エラーチェック
+        // プレイヤーが生成されるまで待機
         //-------------------------
+        while (GameObject.FindGameObjectsWithTag("Player").Length == 0)
+        {
+            yield return null;
+
+            // 待機中にRunnerが停止した場合は終了
+            if (runner == null || !runner.IsRunning)
+            {
+                spawnCoroutine = null;
+                yield break;
+            }
+
+            // Master Clientでなくなった場合は終了
+            if (!runner.IsSharedModeMasterClient)
+            {
+                spawnCoroutine = null;
+                yield break;
+            }
+        }
+
+        Debug.Log("[PortalSystem] プレイヤー生成確認！ゴブリンのスポーンを開始します。");
+
         if (spawnPoint == null)
         {
             Debug.LogError("SpawnPointが設定されてないよ！");
-            return;
+            spawnCoroutine = null;
+            yield break;
         }
 
         if (enemyPrefab == null)
         {
             Debug.LogError("EnemyPrefabが設定されてないよ！");
-            return;
+            spawnCoroutine = null;
+            yield break;
         }
 
-        //-------------------------
+        // Fusion用NetworkObjectを取得
+        NetworkObject networkPrefab =
+            enemyPrefab.GetComponent<NetworkObject>();
+
+        if (networkPrefab == null)
+        {
+            Debug.LogError("EnemyPrefabにNetworkObjectがありません！");
+            spawnCoroutine = null;
+            yield break;
+        }
+
         // 円形に敵を召喚
-        //-------------------------
         for (int i = 0; i < waveCount; i++)
         {
-            // 5体なら72度ずつずらして円を描くように計算
             float angle = i * (360f / waveCount);
 
-            // 半径6fの円周上の位置を計算
-            Vector3 offset =
-                new Vector3(
-                    Mathf.Cos(angle * Mathf.Deg2Rad),
-                    0,
-                    Mathf.Sin(angle * Mathf.Deg2Rad))
-                * 6f;
+            Vector3 offset = new Vector3(
+                Mathf.Cos(angle * Mathf.Deg2Rad),
+                0,
+                Mathf.Sin(angle * Mathf.Deg2Rad)
+            ) * 6f;
 
-            // 敵を出現させる
-            GameObject newEnemy =
-                Instantiate(
-                    enemyPrefab,
-                    spawnPoint.position + offset,
-                    spawnPoint.rotation);
+            Vector3 position = spawnPoint.position + offset;
 
-            // 敵出現エフェクトを再生
+            Debug.Log($"[PortalSystem] Runner名：{runner.gameObject.name}");
+            Debug.Log($"[PortalSystem] IsRunning：{runner.IsRunning}");
+            Debug.Log($"[PortalSystem] IsSharedModeMasterClient：{runner.IsSharedModeMasterClient}");
+            Debug.Log($"[PortalSystem] LocalPlayer：{runner.LocalPlayer}");
+
+            // Fusionでネットワークスポーン
+            NetworkObject spawnedObject = runner.Spawn(
+                networkPrefab,
+                position,
+                spawnPoint.rotation
+            );
+
+            if (spawnedObject == null)
+            {
+                Debug.LogError("ゴブリンのネットワークスポーンに失敗！");
+                continue;
+            }
+
+            GameObject newEnemy = spawnedObject.gameObject;
+
+            Debug.Log($"ゴブリンをネットワークスポーン！ {i + 1}/{waveCount}");
+
+            // 敵出現エフェクト
             if (EnemySpawnPrefab != null)
             {
-                EffekseerEmitter effect =
-                    Instantiate(
-                        EnemySpawnPrefab,
-                        newEnemy.transform.position,
-                        newEnemy.transform.rotation);
+                EffekseerEmitter effect = Instantiate(
+                    EnemySpawnPrefab,
+                    newEnemy.transform.position,
+                    newEnemy.transform.rotation
+                );
 
-                //エフェクト再生
                 if (SpwanCount >= nowSpwan)
                 {
                     effect.Play();
@@ -197,9 +283,10 @@ public class PortalSystem : MonoBehaviour
                 }
             }
 
-            // リストへ追加
             activeEnemies.Add(newEnemy);
         }
+
+        spawnCoroutine = null;
     }
 
     //=========================
