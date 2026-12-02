@@ -76,6 +76,7 @@ public class GameLauncher : MonoBehaviour, INetworkRunnerCallbacks
         {
             GameMode = GameMode.Shared, // ã§óLÉÇÅ[Éh
             SessionName = roomName,   // ïîâÆñº
+            Scene = SceneRef.FromIndex(2),
             SceneManager = gameObject.AddComponent<NetworkSceneManagerDefault>(),
             PlayerCount = 4,
             IsVisible = true
