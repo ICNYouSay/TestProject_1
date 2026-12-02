@@ -152,9 +152,17 @@ public class GoblinEnemy : SoldierEnemy
 
     public float GetDistanceFromHome()
     {
+        // 現在位置と拠点位置を取得
+        Vector3 currentPosition = transform.position;
+        Vector3 targetPosition = homePosition;
+
+        // 高さの違いは距離判定に含めない
+        currentPosition.y = 0f;
+        targetPosition.y = 0f;
+
         return Vector3.Distance(
-            transform.position,
-            homePosition
+            currentPosition,
+            targetPosition
         );
     }
 
@@ -164,15 +172,19 @@ public class GoblinEnemy : SoldierEnemy
     // ネットワーク移動
     public void MoveNetwork(Vector3 direction)
     {
+        Debug.Log($"[GoblinMove] 移動方向={direction}");
+
         if (networkCC == null)
+        {
+            Debug.LogError("[GoblinMove] NetworkCharacterControllerが見つかりません！");
             return;
+        }
 
         direction.y = 0f;
 
         if (direction.sqrMagnitude > 1f)
             direction.Normalize();
 
-        Debug.Log($"[GoblinMove] direction={direction}");
         networkCC.Move(direction);
     }
 

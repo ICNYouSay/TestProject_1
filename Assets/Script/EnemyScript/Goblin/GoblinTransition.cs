@@ -17,10 +17,21 @@ public class GoblinTransition : IEnemyTransition
         if (goblin.IsDead())
             return goblin.DyingState;
 
+        // 拠点からの距離を確認
+        float homeDistance = goblin.GetDistanceFromHome();
+
+        Debug.Log(
+            $"[帰還判定] 現在位置={goblin.transform.position} / " +
+            $"拠点={goblin.HomePosition} / " +
+            $"距離={homeDistance:F2} / " +
+            $"制限={goblin.ChaseLimit}"
+        );
+
         // 拠点から離れすぎたら帰還
         if (!(currentState is GoblinReturnState) &&
-            goblin.GetDistanceFromHome() > goblin.ChaseLimit)
+            homeDistance > goblin.ChaseLimit)
         {
+            Debug.Log("[帰還判定] ChaseLimitを超えたため帰還します！");
             return goblin.ReturnState;
         }
 
