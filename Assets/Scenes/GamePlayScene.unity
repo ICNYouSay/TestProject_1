@@ -590,6 +590,7 @@ GameObject:
   - component: {fileID: 271866900}
   - component: {fileID: 271866902}
   - component: {fileID: 271866901}
+  - component: {fileID: 271866903}
   m_Layer: 5
   m_Name: BossHPBar_Fill
   m_TagString: Untagged
@@ -654,6 +655,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 271866899}
   m_CullTransparentMesh: 1
+--- !u!114 &271866903
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 271866899}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2e83ad59cca70e4c8b49d929f399912, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UISkew
+  skewX: 20
 --- !u!1 &301225635
 GameObject:
   m_ObjectHideFlags: 0
@@ -2111,6 +2125,7 @@ GameObject:
   - component: {fileID: 1121282260}
   - component: {fileID: 1121282262}
   - component: {fileID: 1121282261}
+  - component: {fileID: 1121282263}
   m_Layer: 5
   m_Name: BossHPBar_Background
   m_TagString: Untagged
@@ -2176,6 +2191,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1121282259}
   m_CullTransparentMesh: 1
+--- !u!114 &1121282263
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1121282259}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2e83ad59cca70e4c8b49d929f399912, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UISkew
+  skewX: 20
 --- !u!1001 &1179483880
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -1,5 +1,7 @@
+
 using Effekseer;
 using UnityEngine;
+using System.Collections;
 using System.Collections.Generic;
 
 public class SkillHitbox : MonoBehaviour
@@ -22,6 +24,9 @@ public class SkillHitbox : MonoBehaviour
     // この攻撃ですでに命中した敵
     private HashSet<EnemyBase> hitEnemies = new HashSet<EnemyBase>();
 
+    // ストラ専用：GenerateNineの連続攻撃用
+    private Coroutine straGenerateNineCoroutine;
+
     void Awake()
     {
         _col = GetComponent<BoxCollider>();
@@ -34,12 +39,15 @@ public class SkillHitbox : MonoBehaviour
     {
         if (_col == null) return;
 
-        // 新しい攻撃なので命中履歴をリセット
-        hitEnemies.Clear();
+        // 実行中のストラ専用連続攻撃を停止
+        StopStraGenerateNine();
 
         // 過去の予約をリセット＆確実にOFFにしておく
         CancelInvoke();
         _col.enabled = false;
+
+        // 新しい攻撃なので命中履歴をリセット
+        hitEnemies.Clear();
 
         // 指定した秒数後に判定をONにする
         Invoke(nameof(ActivateHitbox), startDelay);
@@ -57,6 +65,110 @@ public class SkillHitbox : MonoBehaviour
 
         // 通常の起動処理を呼ぶ
         TriggerHitbox();
+    }
+
+    // ストラ専用：GenerateNine（9連撃）を開始する
+    public void TriggerStraGenerateNine(
+        int damage,
+        float delay,
+        float firstSixInterval,
+        float pauseAfterSix,
+        float lastThreeInterval,
+        float hitDuration)
+    {
+        if (_col == null) return;
+
+        // 以前の連続攻撃を停止
+        StopStraGenerateNine();
+        CancelInvoke();
+
+        _col.enabled = false;
+
+        // 新しい攻撃なので命中履歴をリセット
+        hitEnemies.Clear();
+
+        // ダメージ設定
+        attackDamage = damage;
+
+        // GenerateNine開始
+        straGenerateNineCoroutine = StartCoroutine(
+            StraGenerateNineCoroutine(
+                delay,
+                firstSixInterval,
+                pauseAfterSix,
+                lastThreeInterval,
+                hitDuration
+            )
+        );
+    }
+
+    // ストラ専用：GenerateNineの9回の攻撃判定を順番に発生させる
+    private IEnumerator StraGenerateNineCoroutine(
+        float delay,
+        float firstSixInterval,
+        float pauseAfterSix,
+        float lastThreeInterval,
+        float hitDuration)
+    {
+        // 技の発動から最初の攻撃まで待つ
+        yield return new WaitForSeconds(delay);
+
+        for (int i = 0; i < 9; i++)
+        {
+            // 今回の攻撃用に命中履歴をリセット
+            hitEnemies.Clear();
+
+            // 攻撃判定ON
+            _col.enabled = true;
+
+            Debug.Log($"【GenerateNine】{i + 1} / 9 HIT");
+
+            // 攻撃判定を維持
+            yield return new WaitForSeconds(hitDuration);
+
+            // 攻撃判定OFF
+            _col.enabled = false;
+
+            // 最後の攻撃なら終了
+            if (i == 8)
+                break;
+
+            // 6発目の後は専用の待機時間を設ける
+            if (i == 5)
+            {
+                Debug.Log("【GenerateNine】前半6発終了！後半まで待機");
+
+                yield return new WaitForSeconds(pauseAfterSix);
+                continue;
+            }
+
+            // 1～6発目は一定間隔
+            // 7～9発目は短い間隔
+            float interval = (i < 5)
+                ? firstSixInterval
+                : lastThreeInterval;
+
+            // 次の攻撃まで待つ
+            yield return new WaitForSeconds(
+                Mathf.Max(0f, interval - hitDuration)
+            );
+        }
+
+        // 攻撃終了後は確実にOFF
+        _col.enabled = false;
+        straGenerateNineCoroutine = null;
+
+        Debug.Log("【GenerateNine】9発終了！");
+    }
+
+    // ストラ専用：実行中のGenerateNineを停止する
+    private void StopStraGenerateNine()
+    {
+        if (straGenerateNineCoroutine != null)
+        {
+            StopCoroutine(straGenerateNineCoroutine);
+            straGenerateNineCoroutine = null;
+        }
     }
 
     private void ActivateHitbox()
@@ -97,7 +209,11 @@ public class SkillHitbox : MonoBehaviour
                 if (!hitEnemies.Add(enemy))
                     return;
 
-                hitEffect.Play();
+                // ヒットエフェクトが設定されている場合のみ再生
+                if (hitEffect != null)
+                {
+                    hitEffect.Play();
+                }
 
                 enemy.TakeDamage(attackDamage);
                 Debug.Log($"【命中】{enemy.gameObject.name} に {attackDamage} ダメージ！");

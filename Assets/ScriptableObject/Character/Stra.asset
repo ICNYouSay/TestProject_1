@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Stra
   m_EditorClassIdentifier: Assembly-CSharp::CharacterData
   characterName: "\u30B9\u30C8\u30E9"
-  modelPrefab: {fileID: 919132149155446097, guid: 255c9505006cbed4fade7c3819fefb96, type: 3}
+  modelPrefab: {fileID: 5832392255962187175, guid: 4252fda3b35bc6e4caf9b8e3804ac93e, type: 3}
   rotateoffset: 0
   hp: 1.1
   atk: 1.25
