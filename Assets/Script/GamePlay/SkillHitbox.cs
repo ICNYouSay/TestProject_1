@@ -24,8 +24,8 @@ public class SkillHitbox : MonoBehaviour
     // この攻撃ですでに命中した敵
     private HashSet<EnemyBase> hitEnemies = new HashSet<EnemyBase>();
 
-    // 多段攻撃用
-    private Coroutine multiHitCoroutine;
+    // ストラ専用：GenerateNineの連続攻撃用
+    private Coroutine straGenerateNineCoroutine;
 
     void Awake()
     {
@@ -39,8 +39,8 @@ public class SkillHitbox : MonoBehaviour
     {
         if (_col == null) return;
 
-        // 実行中の多段攻撃を停止
-        StopMultiHit();
+        // 実行中のストラ専用連続攻撃を停止
+        StopStraGenerateNine();
 
         // 過去の予約をリセット＆確実にOFFにしておく
         CancelInvoke();
@@ -67,18 +67,19 @@ public class SkillHitbox : MonoBehaviour
         TriggerHitbox();
     }
 
-    // 多段攻撃を開始する
-    public void TriggerMultiHit(
+    // ストラ専用：GenerateNine（9連撃）を開始する
+    public void TriggerStraGenerateNine(
         int damage,
         float delay,
         float firstSixInterval,
+        float pauseAfterSix,
         float lastThreeInterval,
         float hitDuration)
     {
         if (_col == null) return;
 
-        // 以前の攻撃を停止
-        StopMultiHit();
+        // 以前の連続攻撃を停止
+        StopStraGenerateNine();
         CancelInvoke();
 
         _col.enabled = false;
@@ -89,16 +90,23 @@ public class SkillHitbox : MonoBehaviour
         // ダメージ設定
         attackDamage = damage;
 
-        // 多段攻撃開始
-        multiHitCoroutine = StartCoroutine(
-            MultiHitCoroutine(delay, firstSixInterval, lastThreeInterval, hitDuration)
+        // GenerateNine開始
+        straGenerateNineCoroutine = StartCoroutine(
+            StraGenerateNineCoroutine(
+                delay,
+                firstSixInterval,
+                pauseAfterSix,
+                lastThreeInterval,
+                hitDuration
+            )
         );
     }
 
-    // 9回の攻撃判定を順番に発生させる
-    private IEnumerator MultiHitCoroutine(
+    // ストラ専用：GenerateNineの9回の攻撃判定を順番に発生させる
+    private IEnumerator StraGenerateNineCoroutine(
         float delay,
         float firstSixInterval,
+        float pauseAfterSix,
         float lastThreeInterval,
         float hitDuration)
     {
@@ -113,7 +121,7 @@ public class SkillHitbox : MonoBehaviour
             // 攻撃判定ON
             _col.enabled = true;
 
-            Debug.Log($"【多段攻撃】{i + 1} / 9 HIT");
+            Debug.Log($"【GenerateNine】{i + 1} / 9 HIT");
 
             // 攻撃判定を維持
             yield return new WaitForSeconds(hitDuration);
@@ -125,9 +133,17 @@ public class SkillHitbox : MonoBehaviour
             if (i == 8)
                 break;
 
-            // 1～6発目は0.4秒間隔
-            // 7～9発目は0.12秒間隔
-            // 6発目と7発目の間も0.12秒間隔
+            // 6発目の後は専用の待機時間を設ける
+            if (i == 5)
+            {
+                Debug.Log("【GenerateNine】前半6発終了！後半まで待機");
+
+                yield return new WaitForSeconds(pauseAfterSix);
+                continue;
+            }
+
+            // 1～6発目は一定間隔
+            // 7～9発目は短い間隔
             float interval = (i < 5)
                 ? firstSixInterval
                 : lastThreeInterval;
@@ -140,18 +156,18 @@ public class SkillHitbox : MonoBehaviour
 
         // 攻撃終了後は確実にOFF
         _col.enabled = false;
-        multiHitCoroutine = null;
+        straGenerateNineCoroutine = null;
 
-        Debug.Log("【多段攻撃終了】");
+        Debug.Log("【GenerateNine】9発終了！");
     }
 
-    // 実行中の多段攻撃を停止する
-    private void StopMultiHit()
+    // ストラ専用：実行中のGenerateNineを停止する
+    private void StopStraGenerateNine()
     {
-        if (multiHitCoroutine != null)
+        if (straGenerateNineCoroutine != null)
         {
-            StopCoroutine(multiHitCoroutine);
-            multiHitCoroutine = null;
+            StopCoroutine(straGenerateNineCoroutine);
+            straGenerateNineCoroutine = null;
         }
     }
 

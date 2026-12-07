@@ -87,7 +87,7 @@ public class StraLogic : ICharacterLogic
                 Debug.Log("【ストラ通常 2段目】");
 
                 if (normalAttackHitbox != null)
-                    normalAttackHitbox.TriggerHitbox(70, 0.2f, 0.2f);
+                    normalAttackHitbox.TriggerHitbox(70, 0.3f, 0.2f);
 
                 break;
 
@@ -95,7 +95,7 @@ public class StraLogic : ICharacterLogic
                 Debug.Log("【ストラ通常 3段目フィニッシュ！】");
 
                 if (normalAttackHitbox != null)
-                    normalAttackHitbox.TriggerHitbox(100, 0.2f, 0.3f);
+                    normalAttackHitbox.TriggerHitbox(100, 0.3f, 0.3f);
 
                 comboStep = 0;
                 break;
@@ -118,15 +118,16 @@ public class StraLogic : ICharacterLogic
         // 特殊技発動中の無敵
         if (playerStatus != null)
         {
-            playerStatus.SetInvincible(3.0f);
+            playerStatus.SetInvincible(7.0f);
         }
 
         // 1回だけダメージを与える
         if (JudgmentRayHitbox != null)
         {
-            JudgmentRayHitbox.TriggerHitbox(1100, 3.0f, 1.0f);
+            JudgmentRayHitbox.TriggerHitbox(1100, 7.0f, 1.0f);
         }
     }
+
 
     // 特殊技B：GenerateNine（9ヒット）
     public void UniqueSkillB(NetworkCharacterController ncc)
@@ -144,15 +145,18 @@ public class StraLogic : ICharacterLogic
         // 9連撃の当たり判定
         if (GenerateNine_Hitbox != null)
         {
-            GenerateNine_Hitbox.TriggerMultiHit(
+            GenerateNine_Hitbox.TriggerStraGenerateNine
+            (
                 200,    // 1ヒットあたりのダメージ
-                0.5f,   // 最初の攻撃までの待ち時間
-                0.4f,   // 前半6発の間隔
+                3.0f,   // 最初の攻撃までの待ち時間
+                1.0f,   // 前半6発の間隔
+                1.0f,   // 6発目の後の待機時間
                 0.12f,  // 最後の3発の間隔
                 0.08f   // 1発ごとの判定時間
             );
         }
     }
+
 
     public void Move(NetworkCharacterController ncc, Vector3 inputVector)
     {
