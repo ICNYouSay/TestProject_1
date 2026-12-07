@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 // 突進攻撃
@@ -29,23 +30,23 @@ public class RushState : EnemyState
         BossEnemy boss = enemy as BossEnemy;
         if (boss == null) return;
 
-        rushTimer += Time.deltaTime;
+        // Fusionのネットワーク更新時間で計測
+        rushTimer += boss.NetworkDeltaTime;
 
         // 構えが終わったか判定
         if (!isRushing && rushTimer >= delayBeforeRush)
         {
-            isRushing = true;  // 突進開始
-            rushTimer = 0f;    // 突進時間を測るためにリセット
+            isRushing = true;
+            rushTimer = 0f;
 
             boss.RushAttack();
             Debug.Log("ボスの「突進」開始！");
         }
 
         // 突進中
-        if (isRushing && rushTimer < 0.5f)
+        if (isRushing && rushTimer < 1.0f)
         {
-            // CharacterController経由で突進させる
-            boss.MoveForRush(50.0f); 
+            boss.MoveForRush(50.0f, boss.NetworkDeltaTime);
         }
     }
 

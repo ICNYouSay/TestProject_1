@@ -112,7 +112,7 @@ public class GoblinEnemy : SoldierEnemy
         GameObject[] players =
             GameObject.FindGameObjectsWithTag("Player");
 
-        Debug.Log($"索敵中：Playerタグの数 = {players.Length}");
+        // Debug.Log($"索敵中：Playerタグの数 = {players.Length}");
 
         Transform nearest = null;
         float nearestDistance = detectionRange;
@@ -124,7 +124,7 @@ public class GoblinEnemy : SoldierEnemy
                 player.transform.position
             );
 
-            Debug.Log($"ゴブリンとプレイヤーの距離：{distance:F2} / 索敵範囲：{detectionRange}");
+            // Debug.Log($"ゴブリンとプレイヤーの距離：{distance:F2} / 索敵範囲：{detectionRange}");
 
             if (distance < nearestDistance)
             {
@@ -132,7 +132,7 @@ public class GoblinEnemy : SoldierEnemy
                 nearest = player.transform;
             }
 
-            Debug.Log($"[位置確認] Goblin={transform.position} / Player={player.transform.position}");
+            // Debug.Log($"[位置確認] Goblin={transform.position} / Player={player.transform.position}");
         }
 
         targetPlayer = nearest;
@@ -172,11 +172,11 @@ public class GoblinEnemy : SoldierEnemy
     // ネットワーク移動
     public void MoveNetwork(Vector3 direction)
     {
-        Debug.Log($"[GoblinMove] 移動方向={direction}");
+        // Debug.Log($"[GoblinMove] 移動方向={direction}");
 
         if (networkCC == null)
         {
-            Debug.LogError("[GoblinMove] NetworkCharacterControllerが見つかりません！");
+            // Debug.LogError("[GoblinMove] NetworkCharacterControllerが見つかりません！");
             return;
         }
 
