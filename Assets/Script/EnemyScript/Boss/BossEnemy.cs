@@ -393,18 +393,29 @@ public class BossEnemy : EnemyBase
     }
 
     // 突進中の移動用関数
-    public void MoveForRush(float speed, float deltaTime)
+    public void MoveForRush(float speed)
     {
         if (networkController == null)
             return;
 
+        // 突進中だけ最大速度を変更
+        networkController.maxSpeed = speed;
+
         // ボスの正面方向へ突進する
-        Vector3 moveDir = transform.forward * speed;
+        Vector3 moveDir = transform.forward;
 
         // Fusionのネットワーク移動を実行
-        networkController.Move(moveDir * deltaTime);
+        networkController.Move(moveDir);
     }
 
+    // 通常移動速度に戻す
+    public void RestoreMoveSpeed()
+    {
+        if (networkController == null)
+            return;
+
+        networkController.maxSpeed = moveSpeed;
+    }
     // 攻撃の終了処理
     public override bool IsAttackFinished()
     {

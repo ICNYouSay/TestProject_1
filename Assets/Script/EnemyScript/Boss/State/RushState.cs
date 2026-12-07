@@ -6,7 +6,7 @@ public class RushState : EnemyState
 {
     private float rushTimer;              // 突進時間
     private bool isRushing;               // 今まさに突進中かどうかのフラグ
-    private float delayBeforeRush = 1.0f; // 構える時間（秒）
+    private float delayBeforeRush = 0.5f; // 構える時間（秒）
 
     public override void Enter(EnemyBase enemy)
     {
@@ -44,10 +44,17 @@ public class RushState : EnemyState
         }
 
         // 突進中
-        if (isRushing && rushTimer < 1.0f)
+        if (isRushing && rushTimer < 2.5f)
         {
-            boss.MoveForRush(50.0f, boss.NetworkDeltaTime);
+            // 突進速度50で移動
+            boss.MoveForRush(50.0f);
         }
+        else if (isRushing && rushTimer >= 2.5f)
+        {
+            // 突進終了後は通常速度に戻す
+            boss.RestoreMoveSpeed();
+        }
+
     }
 
     public override void Exit(EnemyBase enemy)
