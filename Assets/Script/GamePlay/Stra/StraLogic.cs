@@ -1,3 +1,4 @@
+
 using Fusion;
 using UnityEngine;
 
@@ -6,10 +7,15 @@ public class StraLogic : ICharacterLogic
     private Stra_Animation straAnim;
     public Animator _animator;
 
-    public SkillHitbox skillAHitbox;        // 特殊技A
-    public SkillHitbox skillBHitbox;        // 特殊技B
-    public SkillHitbox normalAttackHitbox;  // 通常攻撃
-    private PlayerStatus playerStatus;     // プレイヤーのステータス管理
+    public SkillHitbox JudgmentRayHitbox;   // 特殊技A
+    public SkillHitbox GenerateNine_Hitbox;  // 特殊技B
+    public SkillHitbox normalAttackHitbox;   // 通常攻撃
+    private PlayerStatus playerStatus;       // プレイヤーのステータス管理
+
+    // 通常攻撃（3段コンボ）用変数
+    private int comboStep = 0;
+    private float lastAttackTime = 0f;
+    private float comboResetTime = 1.0f;
 
     public void Initialize(CharacterAnimation anim)
     {
@@ -19,42 +25,95 @@ public class StraLogic : ICharacterLogic
         if (anim != null)
         {
             _animator = anim.GetComponent<Animator>();
-            if (_animator == null) _animator = anim.GetComponentInChildren<Animator>();
-            if (_animator == null) _animator = anim.transform.root.GetComponentInChildren<Animator>();
+
+            if (_animator == null)
+                _animator = anim.GetComponentInChildren<Animator>();
+
+            if (_animator == null)
+                _animator = anim.transform.root.GetComponentInChildren<Animator>();
 
             // ヒットボックス
             SkillHitbox[] hitboxes = anim.transform.root.GetComponentsInChildren<SkillHitbox>(true);
 
             foreach (var hb in hitboxes)
             {
-                if (hb.gameObject.name == "Stra_Normal_Hitbox") normalAttackHitbox = hb;
-                if (hb.gameObject.name == "Stra_SkillA_Hitbox") skillAHitbox = hb;
+                if (hb.gameObject.name == "Normal_Hitbox")
+                    normalAttackHitbox = hb;
+
+                if (hb.gameObject.name == "JudgmentRay_Hitbox")
+                    JudgmentRayHitbox = hb;
+
+                if (hb.gameObject.name == "GenerateNine_Hitbox")
+                    GenerateNine_Hitbox = hb;
             }
         }
     }
 
-    // 通常攻撃の処理
+    // 通常攻撃（3段コンボ）
     public void NormalAttack(NetworkCharacterController ncc)
     {
-        Debug.Log("【ストラ通常攻撃】");
-        ncc.Move(new Vector3(0, 0, 0));
-
-        if (_animator != null)
+        // 一定時間攻撃しなければコンボをリセット
+        if (Time.time - lastAttackTime > comboResetTime)
         {
-            _animator.SetTrigger("Attack");
+            comboStep = 0;
         }
 
-        if (normalAttackHitbox != null)
+        lastAttackTime = Time.time;
+        comboStep++;
+
+        if (comboStep > 3)
+            comboStep = 1;
+
+        ncc.Move(Vector3.zero);
+
+        // 通常攻撃アニメーション
+        if (straAnim != null)
         {
-            normalAttackHitbox.TriggerHitbox(50, 0.1f, 0.2f);
+            straAnim.PlayNormalAttack();
+        }
+
+        // 段数に応じた当たり判定を出す
+        switch (comboStep)
+        {
+            case 1:
+                Debug.Log("【ストラ通常 1段目】");
+
+                if (normalAttackHitbox != null)
+                    normalAttackHitbox.TriggerHitbox(50, 0.2f, 0.2f);
+
+                break;
+
+            case 2:
+                Debug.Log("【ストラ通常 2段目】");
+
+                if (normalAttackHitbox != null)
+                    normalAttackHitbox.TriggerHitbox(70, 0.2f, 0.2f);
+
+                break;
+
+            case 3:
+                Debug.Log("【ストラ通常 3段目フィニッシュ！】");
+
+                if (normalAttackHitbox != null)
+                    normalAttackHitbox.TriggerHitbox(100, 0.2f, 0.3f);
+
+                comboStep = 0;
+                break;
         }
     }
 
-    // 特殊技Aの処理
+    // 特殊技A：JudgmentRay（1ヒット）
     public void UniqueSkillA(NetworkCharacterController ncc)
     {
-        Debug.Log("【ストラ特殊技A】");
-        ncc.Move(new Vector3(0, 0, 0));
+        Debug.Log("【ストラ特殊技A：JudgmentRay】");
+
+        ncc.Move(Vector3.zero);
+
+        // 特殊技Aのアニメーション
+        if (straAnim != null)
+        {
+            straAnim.PlayJudgmentRay();
+        }
 
         // 特殊技発動中の無敵
         if (playerStatus != null)
@@ -62,17 +121,37 @@ public class StraLogic : ICharacterLogic
             playerStatus.SetInvincible(3.0f);
         }
 
-        // 特殊技の当たり判定を出す
-        if (skillAHitbox != null)
+        // 1回だけダメージを与える
+        if (JudgmentRayHitbox != null)
         {
-            skillAHitbox.TriggerHitbox(100, 0.2f, 0.3f);
+            JudgmentRayHitbox.TriggerHitbox(1100, 3.0f, 1.0f);
         }
     }
 
-    // 特殊技Bの処理
+    // 特殊技B：GenerateNine（9ヒット）
     public void UniqueSkillB(NetworkCharacterController ncc)
     {
-        Debug.Log("【ストラ特殊技B】");
+        Debug.Log("【ストラ特殊技B：GenerateNine】");
+
+        ncc.Move(Vector3.zero);
+
+        // 特殊技Bのアニメーション
+        if (straAnim != null)
+        {
+            straAnim.PlayGenerateNine();
+        }
+
+        // 9連撃の当たり判定
+        if (GenerateNine_Hitbox != null)
+        {
+            GenerateNine_Hitbox.TriggerMultiHit(
+                200,    // 1ヒットあたりのダメージ
+                0.5f,   // 最初の攻撃までの待ち時間
+                0.4f,   // 前半6発の間隔
+                0.12f,  // 最後の3発の間隔
+                0.08f   // 1発ごとの判定時間
+            );
+        }
     }
 
     public void Move(NetworkCharacterController ncc, Vector3 inputVector)

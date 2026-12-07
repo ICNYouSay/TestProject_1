@@ -1,5 +1,7 @@
+
 using Effekseer;
 using UnityEngine;
+using System.Collections;
 using System.Collections.Generic;
 
 public class SkillHitbox : MonoBehaviour
@@ -22,6 +24,9 @@ public class SkillHitbox : MonoBehaviour
     // ‚±‚ÌUŒ‚‚Å‚·‚Å‚É–½’†‚µ‚½“G
     private HashSet<EnemyBase> hitEnemies = new HashSet<EnemyBase>();
 
+    // ‘½’iUŒ‚—p
+    private Coroutine multiHitCoroutine;
+
     void Awake()
     {
         _col = GetComponent<BoxCollider>();
@@ -34,12 +39,15 @@ public class SkillHitbox : MonoBehaviour
     {
         if (_col == null) return;
 
-        // V‚µ‚¢UŒ‚‚È‚Ì‚Å–½’†—š—ğ‚ğƒŠƒZƒbƒg
-        hitEnemies.Clear();
+        // Às’†‚Ì‘½’iUŒ‚‚ğ’â~
+        StopMultiHit();
 
         // ‰ß‹‚Ì—\–ñ‚ğƒŠƒZƒbƒg•ŠmÀ‚ÉOFF‚É‚µ‚Ä‚¨‚­
         CancelInvoke();
         _col.enabled = false;
+
+        // V‚µ‚¢UŒ‚‚È‚Ì‚Å–½’†—š—ğ‚ğƒŠƒZƒbƒg
+        hitEnemies.Clear();
 
         // w’è‚µ‚½•b”Œã‚É”»’è‚ğON‚É‚·‚é
         Invoke(nameof(ActivateHitbox), startDelay);
@@ -57,6 +65,94 @@ public class SkillHitbox : MonoBehaviour
 
         // ’Êí‚Ì‹N“®ˆ—‚ğŒÄ‚Ô
         TriggerHitbox();
+    }
+
+    // ‘½’iUŒ‚‚ğŠJn‚·‚é
+    public void TriggerMultiHit(
+        int damage,
+        float delay,
+        float firstSixInterval,
+        float lastThreeInterval,
+        float hitDuration)
+    {
+        if (_col == null) return;
+
+        // ˆÈ‘O‚ÌUŒ‚‚ğ’â~
+        StopMultiHit();
+        CancelInvoke();
+
+        _col.enabled = false;
+
+        // V‚µ‚¢UŒ‚‚È‚Ì‚Å–½’†—š—ğ‚ğƒŠƒZƒbƒg
+        hitEnemies.Clear();
+
+        // ƒ_ƒ[ƒWİ’è
+        attackDamage = damage;
+
+        // ‘½’iUŒ‚ŠJn
+        multiHitCoroutine = StartCoroutine(
+            MultiHitCoroutine(delay, firstSixInterval, lastThreeInterval, hitDuration)
+        );
+    }
+
+    // 9‰ñ‚ÌUŒ‚”»’è‚ğ‡”Ô‚É”­¶‚³‚¹‚é
+    private IEnumerator MultiHitCoroutine(
+        float delay,
+        float firstSixInterval,
+        float lastThreeInterval,
+        float hitDuration)
+    {
+        // ‹Z‚Ì”­“®‚©‚çÅ‰‚ÌUŒ‚‚Ü‚Å‘Ò‚Â
+        yield return new WaitForSeconds(delay);
+
+        for (int i = 0; i < 9; i++)
+        {
+            // ¡‰ñ‚ÌUŒ‚—p‚É–½’†—š—ğ‚ğƒŠƒZƒbƒg
+            hitEnemies.Clear();
+
+            // UŒ‚”»’èON
+            _col.enabled = true;
+
+            Debug.Log($"y‘½’iUŒ‚z{i + 1} / 9 HIT");
+
+            // UŒ‚”»’è‚ğˆÛ
+            yield return new WaitForSeconds(hitDuration);
+
+            // UŒ‚”»’èOFF
+            _col.enabled = false;
+
+            // ÅŒã‚ÌUŒ‚‚È‚çI—¹
+            if (i == 8)
+                break;
+
+            // 1`6”­–Ú‚Í0.4•bŠÔŠu
+            // 7`9”­–Ú‚Í0.12•bŠÔŠu
+            // 6”­–Ú‚Æ7”­–Ú‚ÌŠÔ‚à0.12•bŠÔŠu
+            float interval = (i < 5)
+                ? firstSixInterval
+                : lastThreeInterval;
+
+            // Ÿ‚ÌUŒ‚‚Ü‚Å‘Ò‚Â
+            yield return new WaitForSeconds(
+                Mathf.Max(0f, interval - hitDuration)
+            );
+        }
+
+        // UŒ‚I—¹Œã‚ÍŠmÀ‚ÉOFF
+        _col.enabled = false;
+        multiHitCoroutine = null;
+
+        Debug.Log("y‘½’iUŒ‚I—¹z");
+    }
+
+    // Às’†‚Ì‘½’iUŒ‚‚ğ’â~‚·‚é
+    private void StopMultiHit()
+    {
+        if (multiHitCoroutine != null)
+        {
+            StopCoroutine(multiHitCoroutine);
+            multiHitCoroutine = null;
+        }
     }
 
     private void ActivateHitbox()
@@ -97,7 +193,11 @@ public class SkillHitbox : MonoBehaviour
                 if (!hitEnemies.Add(enemy))
                     return;
 
-                hitEffect.Play();
+                // ƒqƒbƒgƒGƒtƒFƒNƒg‚ªİ’è‚³‚ê‚Ä‚¢‚éê‡‚Ì‚İÄ¶
+                if (hitEffect != null)
+                {
+                    hitEffect.Play();
+                }
 
                 enemy.TakeDamage(attackDamage);
                 Debug.Log($"y–½’†z{enemy.gameObject.name} ‚É {attackDamage} ƒ_ƒ[ƒWI");
