@@ -10,6 +10,10 @@ public class Stra_Animation : CharacterAnimation
     void Start()
     {
         anim = GetComponent<Animator>();
+
+        if (anim == null)
+            anim = GetComponentInChildren<Animator>(true);
+
         _ncc = GetComponentInParent<NetworkCharacterController>();
     }
 
@@ -23,10 +27,17 @@ public class Stra_Animation : CharacterAnimation
     }
 
     // 通常攻撃アニメーション
-    public void PlayNormalAttack()
+    public void PlayNormalAttack(int comboStep)
     {
         if (anim != null)
         {
+            // 現在のコンボ段階をAnimatorに渡す
+            anim.SetInteger("ComboStep", comboStep);
+
+            // 前回のTriggerが残っている場合に備えてリセット
+            anim.ResetTrigger("Attack");
+
+            // 通常攻撃アニメーション開始
             anim.SetTrigger("Attack");
         }
     }

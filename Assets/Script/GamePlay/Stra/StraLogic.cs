@@ -66,10 +66,10 @@ public class StraLogic : ICharacterLogic
 
         ncc.Move(Vector3.zero);
 
-        // 通常攻撃アニメーション
+        // コンボ段階に応じた通常攻撃アニメーション
         if (straAnim != null)
         {
-            straAnim.PlayNormalAttack();
+            straAnim.PlayNormalAttack(comboStep);
         }
 
         // 段数に応じた当たり判定を出す
@@ -151,7 +151,7 @@ public class StraLogic : ICharacterLogic
                 3.0f,   // 最初の攻撃までの待ち時間
                 1.0f,   // 前半6発の間隔
                 1.0f,   // 6発目の後の待機時間
-                0.12f,  // 最後の3発の間隔
+                0.25f,  // 最後の3発の間隔
                 0.08f   // 1発ごとの判定時間
             );
         }
