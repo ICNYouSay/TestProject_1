@@ -80,7 +80,7 @@ public class StraLogic : ICharacterLogic
                 Debug.Log("【ストラ通常 1段目】");
 
                 if (normalAttackHitbox != null)
-                    normalAttackHitbox.TriggerHitbox(50, 1.0f, 0.2f);
+                    normalAttackHitbox.TriggerHitbox(50, 0.12f, 0.2f);
 
                 break;
 
@@ -88,7 +88,7 @@ public class StraLogic : ICharacterLogic
                 Debug.Log("【ストラ通常 2段目】");
 
                 if (normalAttackHitbox != null)
-                    normalAttackHitbox.TriggerHitbox(70, 1.0f, 0.2f);
+                    normalAttackHitbox.TriggerHitbox(70, 0.12f, 0.2f);
 
                 break;
 
@@ -96,7 +96,7 @@ public class StraLogic : ICharacterLogic
                 Debug.Log("【ストラ通常 3段目フィニッシュ！】");
 
                 if (normalAttackHitbox != null)
-                    normalAttackHitbox.TriggerHitbox(100, 1.0f, 0.3f);
+                    normalAttackHitbox.TriggerHitbox(100, 0.2f, 0.3f);
 
                 comboStep = 0;
                 break;

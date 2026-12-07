@@ -1,4 +1,3 @@
-
 using Fusion;
 using UnityEngine;
 
@@ -31,9 +30,6 @@ public class Stra_Animation : CharacterAnimation
     {
         if (anim != null)
         {
-            // 現在のコンボ段階をAnimatorに渡す
-            anim.SetInteger("ComboStep", comboStep);
-
             // 前回のTriggerが残っている場合に備えてリセット
             anim.ResetTrigger("Attack");
 
