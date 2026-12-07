@@ -1,5 +1,6 @@
 using Effekseer;
 using UnityEngine;
+using System.Collections.Generic;
 
 public class SkillHitbox : MonoBehaviour
 {
@@ -18,6 +19,9 @@ public class SkillHitbox : MonoBehaviour
 
     private BoxCollider _col;
 
+    // この攻撃ですでに命中した敵
+    private HashSet<EnemyBase> hitEnemies = new HashSet<EnemyBase>();
+
     void Awake()
     {
         _col = GetComponent<BoxCollider>();
@@ -29,6 +33,9 @@ public class SkillHitbox : MonoBehaviour
     public void TriggerHitbox()
     {
         if (_col == null) return;
+
+        // 新しい攻撃なので命中履歴をリセット
+        hitEnemies.Clear();
 
         // 過去の予約をリセット＆確実にOFFにしておく
         CancelInvoke();
@@ -86,7 +93,12 @@ public class SkillHitbox : MonoBehaviour
             EnemyBase enemy = other.GetComponentInParent<EnemyBase>();
             if (enemy != null)
             {
+                // 同じ敵にすでに命中していたら処理しない
+                if (!hitEnemies.Add(enemy))
+                    return;
+
                 hitEffect.Play();
+
                 enemy.TakeDamage(attackDamage);
                 Debug.Log($"【命中】{enemy.gameObject.name} に {attackDamage} ダメージ！");
             }
