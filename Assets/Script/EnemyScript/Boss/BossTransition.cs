@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 // ボスの状態遷移を管理するクラス
@@ -11,27 +12,38 @@ public class BossTransition : IEnemyTransition
         // 死亡状態ならどんな状態からでも一瞬でBossDyingStateへ移行する
         if (boss.IsDead())
         {
+            Debug.Log("[BossTransition] ボス死亡。死亡ステートへ移行します。");
             return boss.BossDyingState;
         }
 
         // 待機状態のとき
         if (currentState is IdleState)
         {
+            //Debug.Log("[BossTransition] IdleStateを実行中");
+
             if (boss.CanSeePlayer())
             {
+                //Debug.Log("[BossTransition] プレイヤーを認識しました。");
+
                 GameObject player = GameObject.FindGameObjectWithTag("Player");
                 if (player != null)
                 {
                     float dist = Vector3.Distance(boss.transform.position, player.transform.position);
 
+                    //Debug.Log($"[BossTransition] プレイヤーとの距離={dist} / 攻撃範囲={boss.AttackRange}");
+
                     // 攻撃範囲よりも遠ければ追いかける
                     if (dist > boss.AttackRange)
                     {
+                        //Debug.Log("[BossTransition] 攻撃範囲外。Chase()を呼び出します。");
+
                         boss.Chase();
                         return null;
                     }
                     else
                     {
+                        //Debug.Log("[BossTransition] 攻撃範囲内。移動を停止します。");
+
                         // 攻撃範囲内に入ったら移動を止める
                         boss.StopMove();
 
@@ -70,9 +82,14 @@ public class BossTransition : IEnemyTransition
 
                     }
                 }
+                else
+                {
+                    //Debug.LogWarning("[BossTransition] Playerタグのオブジェクトが見つかりません！");
+                }
             }
             else
             {
+                // Debug.Log("[BossTransition] プレイヤーを認識できません。移動を停止します。");
                 boss.StopMove();
             }
         }

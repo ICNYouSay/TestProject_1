@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cb04c322f480d24798770598e7c760e, type: 3}
+  m_Name: GOStraight
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityData
+  abilityIcon: {fileID: 21300000, guid: 5c192d9813142f94db8b13901a1e0fc8, type: 3}
+  abilityName: "G.O.\u30B9\u30C8\u30EC\u30FC\u30C8"
+  hp: 200
+  atk: 32000
+  def: 2
+  description: "\u524D\u65B9\u306E\u6575\u3092\u8EE2\u5012\u3055\u305B\u308B\u683C\u95D8\u6280\u3002"
+  CT: 45
+  abilityType: 0
+  range: 64000

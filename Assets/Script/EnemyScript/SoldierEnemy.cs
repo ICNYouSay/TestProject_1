@@ -8,20 +8,18 @@ public class SoldierEnemy : EnemyBase
     [SerializeField]
     private bool canSeePlayer= true;
 
-    //攻撃が終了したかどうか
+
+    // 攻撃が終了したかどうか
     [Header("攻撃が終了したかどうか")]
     [SerializeField]
-    private bool attackFinished = true;
+    protected bool attackFinished = true;
 
     [Header("攻撃設定")]
     [SerializeField]
-    // プレイヤーにこの距離まで近づかないと攻撃しない
-    private float attackRange; 
+    protected float attackRange;
 
     [SerializeField]
-    // 連携するHitboxスクリプト
-    private EnemyHitbox enemyHitbox; 
-
+    protected EnemyHitbox enemyHitbox;
     
     // 初期化
     protected override void Awake()

@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Playables;
+using Fusion;
 
 // ボス敵のベースクラス
 public class BossEnemy : EnemyBase
@@ -20,6 +21,11 @@ public class BossEnemy : EnemyBase
     
     private Animator anim;                                        // アニメーション
     private CharacterController charController;                   // CharacterController用
+    private NetworkCharacterController networkController;         // Fusionのネットワーク移動を管理するコンポーネント
+
+    // ネットワーク更新中かどうか
+    private bool isNetworkTick = false;
+
     private BiteState biteState;                                  // かみつき攻撃のステート
     private ClawState clawState;                                  // クロー攻撃のステート
     private TailState tailstate;                                  // しっぽ攻撃のステート
@@ -31,7 +37,7 @@ public class BossEnemy : EnemyBase
     [Header("ターゲット設定")]
     [SerializeField] private Transform currentTarget;             // 今狙っているターゲット
 
-    private float attackTimer;                                    // 攻撃の硬直用タイマー
+    private float attackTimer;                                    // 攻撃の硬直用タイマー   
     private float invincibilityTimer = 0.0f;                      // ヒットストップ後の無敵時間
 
     private BossStatus bossStatus;                                // ステータス
@@ -52,7 +58,9 @@ public class BossEnemy : EnemyBase
 
     [Header("ボス撃破用のTimeLine")]
     [SerializeField]
-    public PlayableDirector BossDefeatedTimeLine;     // ボス撃破時のTimeLineをInspectorで割り当てる
+    public PlayableDirector BossDefeatedTimeLine;                 // ボス撃破時のTimeLineをInspectorで割り当てる
+
+    public float NetworkDeltaTime { get; private set; }           // Fusionのネットワーク更新時間
 
     // 二重実行防止
     private bool isStarting = false;
@@ -71,6 +79,19 @@ public class BossEnemy : EnemyBase
         // CharacterControllerを取得する
         charController = GetComponent<CharacterController>();
 
+        // NetworkCharacterControllerを取得する
+        networkController = GetComponent<NetworkCharacterController>();
+
+        if (networkController == null)
+        {
+            Debug.LogError("[BossEnemy] NetworkCharacterControllerが見つかりません！");
+        }
+        else
+        {
+            // ボスの移動速度をFusion側に設定
+            networkController.maxSpeed = moveSpeed;
+        }
+
         // BossStatusを取得する
         bossStatus = GetComponent<BossStatus>();
 
@@ -84,14 +105,26 @@ public class BossEnemy : EnemyBase
         bossDyingState = new BossDyingState();
     }
 
+    // 更新
     protected override void Update()
     {
-        base.Update();
+        // EnemyBase.Update()は呼び出さない
+        // ステートマシンの更新はNetworkTick()側で行う
 
-        anim.Update(Time.deltaTime);
+        // アニメーションの更新
+        if (anim != null)
+            anim.Update(Time.deltaTime);
 
-        // 毎フレーム一番近いプレイヤーをターゲットとして更新する
-        UpdateTarget();
+        // HPバーがある場合はカメラの方向を向かせる
+        if (HPBar != null)
+        {
+            var mainCam = GameObject.FindGameObjectWithTag("MainCamera");
+
+            if (mainCam != null)
+            {
+                HPBar.transform.LookAt(mainCam.transform);
+            }
+        }
 
         // 無敵タイマーのカウントダウン
         if (invincibilityTimer > 0)
@@ -99,7 +132,6 @@ public class BossEnemy : EnemyBase
             invincibilityTimer -= Time.deltaTime;
             isInvincible = (invincibilityTimer > 0);
         }
-
     }
 
     // プレイヤーを見つけているか
@@ -114,55 +146,69 @@ public class BossEnemy : EnemyBase
         return dist < 60.0f;
     }
 
-    // 追跡の処理
+    // Fusionのネットワーク更新から呼び出すボスAI処理
+    public void NetworkTick(float deltaTime)
+    {
+        if (stateMachine == null) return;
+
+        isNetworkTick = true;
+
+        try
+        {
+            // Fusionの更新時間を保存
+            NetworkDeltaTime = deltaTime;
+
+            // 攻撃タイマーを更新
+            attackTimer += deltaTime;
+
+            // ターゲットを更新
+            UpdateTarget();
+
+            // ステートマシンを更新
+            stateMachine.Update(this);
+        }
+        finally
+        {
+            isNetworkTick = false;
+        }
+    }
+
+    // 追跡処理
     public override void Chase()
     {
-        // 現在ターゲットにしているものを探す
-        if (currentTarget == null) return;
+        // ターゲットが存在するか確認
+        if (currentTarget == null)
+            return;
 
+        // NetworkCharacterControllerが存在するか確認
+        if (networkController == null)
+        {
+            Debug.LogError("[BossEnemy] NetworkCharacterControllerが見つかりません！");
+            return;
+        }
+
+        // プレイヤーとの距離を計算
         float dist = Vector3.Distance(transform.position, currentTarget.position);
 
-        // 攻撃範囲より遠いときだけ移動する
+        // 攻撃範囲よりも遠い場合は追跡する
         if (dist > attackRange)
         {
-            Vector3 direction = (currentTarget.position - transform.position).normalized;
+            // プレイヤーの方向を計算
+            Vector3 direction = currentTarget.position - transform.position;
             direction.y = 0;
 
-            if (direction != Vector3.zero)
+            // 移動方向がある場合のみ移動
+            if (direction.sqrMagnitude > 0.001f)
             {
-                transform.rotation = Quaternion.LookRotation(direction);
+                // Fusionのネットワーク移動を実行
+                networkController.Move(direction);
             }
 
-            // プレイヤーに向かって移動する
-            Vector3 moveDir = direction * moveSpeed;
-
-            // 地面にしっかり接地させるための処理
-            if (charController.isGrounded)
-            {
-                // 地面にいるときは下向きに押し付ける力を入れる
-                moveDir.y = -2.0f;
-            }
-            else
-            {
-                // 空中にいるときは重力を加算していく
-                moveDir.y += Physics.gravity.y * Time.deltaTime;
-            }
-
-            if (charController != null)
-            {
-                charController.Move(moveDir * Time.deltaTime);
-            }
-
-            // 歩きアニメーション
+            // 形態に応じて移動アニメーションを再生
             if (isPhase2)
-            {
-                PlayAnimation("StandMove"); // 第2形態の歩きアニメーション
-            }
+                PlayAnimation("StandMove");
             else
-            {
-                PlayAnimation("Move");      // 通常の歩きアニメーション
-            }
-
+                PlayAnimation("Move");
         }
         else
         {
@@ -259,9 +305,17 @@ public class BossEnemy : EnemyBase
 
     }
 
+    // 移動停止
     public override void StopMove()
     {
+        // EnemyBase側の停止処理
         base.StopMove();
+
+        // ネットワーク更新中の場合はFusion側の移動も停止
+        if (isNetworkTick && networkController != null)
+        {
+            networkController.Move(Vector3.zero);
+        }
 
         // アニメーションを止める
         //PlayAnimation("Stop");
@@ -341,25 +395,36 @@ public class BossEnemy : EnemyBase
     // 突進中の移動用関数
     public void MoveForRush(float speed)
     {
-        Vector3 moveDir = transform.forward * speed;
-        moveDir.y += Physics.gravity.y * Time.deltaTime;
+        if (networkController == null)
+            return;
 
-        if (charController != null)
-        {
-            charController.Move(moveDir * Time.deltaTime);
-        }
+        // 突進中だけ最大速度を変更
+        networkController.maxSpeed = speed;
+
+        // ボスの正面方向へ突進する
+        Vector3 moveDir = transform.forward;
+
+        // Fusionのネットワーク移動を実行
+        networkController.Move(moveDir);
     }
 
+    // 通常移動速度に戻す
+    public void RestoreMoveSpeed()
+    {
+        if (networkController == null)
+            return;
+
+        networkController.maxSpeed = moveSpeed;
+    }
     // 攻撃の終了処理
     public override bool IsAttackFinished()
     {
-        attackTimer += Time.deltaTime;
-
-        // 4秒間は攻撃中として待機に戻さない
+        // NetworkTickで加算した時間を判定する
         if (attackTimer >= 4.0f)
         {
             return true;
         }
+
         return false;
     }
 

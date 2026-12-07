@@ -8,9 +8,10 @@ public class MichaelLogic : ICharacterLogic
     public Animator _animator;
 
     // マイケル用のヒットボックス
+    public SkillHitbox straightHitbox;     // 特殊技A
+    public SkillHitbox kostarpunchHitbox;  // 特殊技B
     public SkillHitbox normalAttackHitbox; // 通常攻撃
-    public SkillHitbox straightHitbox;     // 固有1
-    public SkillHitbox kostarpunchHitbox;  // 固有2
+    private PlayerStatus playerStatus;     // プレイヤーのステータス管理
 
     // マイケル用の通常攻撃（2段コンボ）変数
     private int comboStep = 0;
@@ -21,14 +22,18 @@ public class MichaelLogic : ICharacterLogic
     {
         MichaelAnim = anim as Michael_Animation;
 
-        // アニメーターとヒットボックスの自動取得
+        // アニメーションがついているモデルの子供からSkillHitboxを自動取得する
         if (anim != null)
         {
+            playerStatus = anim.transform.root.GetComponent<PlayerStatus>();
+
             _animator = anim.GetComponent<Animator>();
             if (_animator == null) _animator = anim.GetComponentInChildren<Animator>();
             if (_animator == null) _animator = anim.transform.root.GetComponentInChildren<Animator>();
 
+            // ヒットボックス
             SkillHitbox[] hitboxes = anim.transform.root.GetComponentsInChildren<SkillHitbox>(true);
+
             foreach (var hb in hitboxes)
             {
                 if (hb.gameObject.name == "Michael_Normal_Hitbox") normalAttackHitbox = hb;
@@ -38,7 +43,7 @@ public class MichaelLogic : ICharacterLogic
         }
     }
 
-    // マイケルの通常攻撃（2段パンチ）
+    // 通常攻撃の処理
     public void NormalAttack(NetworkCharacterController ncc)
     {
         if (Time.time - lastAttackTime > comboResetTime)
@@ -87,6 +92,12 @@ public class MichaelLogic : ICharacterLogic
             _animator.SetTrigger("GOStraight"); 
         }
 
+        // 特殊技発動中の無敵
+        if (playerStatus != null)
+        {
+            playerStatus.SetInvincible(3.0f);
+        }
+
         // 特殊技の当たり判定を出す
         if (straightHitbox != null)
         {
@@ -107,6 +118,12 @@ public class MichaelLogic : ICharacterLogic
         }
 
         ncc.Move(new Vector3(0, 0, 0));
+
+        // 特殊技発動中の無敵
+        if (playerStatus != null)
+        {
+            playerStatus.SetInvincible(3.0f);
+        }
 
         // 特殊技の当たり判定を出す
         if (kostarpunchHitbox != null)

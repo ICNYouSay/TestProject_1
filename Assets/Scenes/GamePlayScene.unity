@@ -1892,6 +1892,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2100000, guid: f73ab9c92662c8f42ae09b57b2812788, type: 2}
     - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
+      propertyPath: waveCount
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
       propertyPath: enemyPrefab
       value: 
       objectReference: {fileID: 7672473388129497341, guid: 5f8c2de4d1e53c94ea35ece6ec8092bc, type: 3}
@@ -4073,6 +4077,7 @@ GameObject:
   - component: {fileID: 1874011464}
   - component: {fileID: 1874011466}
   - component: {fileID: 1874011467}
+  - component: {fileID: 1874011468}
   m_Layer: 0
   m_Name: BoosRoot
   m_TagString: Enemy
@@ -4221,6 +4226,7 @@ MonoBehaviour:
   NestedObjects: []
   NetworkedBehaviours:
   - {fileID: 1874011464}
+  - {fileID: 1874011468}
   - {fileID: 1926741558}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &1874011466
@@ -4256,6 +4262,18 @@ MonoBehaviour:
   givePower: 5
   experience: 50
   buffManager: {fileID: 0}
+--- !u!114 &1874011468
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1874011458}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c9ac26756d4d324fbcdf3009d63ae51, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossNetworkDriver
 --- !u!1001 &1908754317
 PrefabInstance:
   m_ObjectHideFlags: 0
