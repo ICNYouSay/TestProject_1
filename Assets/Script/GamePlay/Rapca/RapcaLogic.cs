@@ -40,6 +40,12 @@ public class RapcaLogic : ICharacterLogic
                 if (hb.gameObject.name == "Rapca_Normal_Hitbox") normalAttackHitbox = hb;
             }
         }
+
+        // プレイヤーのステータス管理を取得
+        if (anim != null)
+        {
+            playerStatus = anim.transform.root.GetComponent<PlayerStatus>();
+        }
     }
 
     // 通常攻撃の処理
@@ -150,8 +156,15 @@ public class RapcaLogic : ICharacterLogic
                 continue;
             }
 
+            // キャラクター固有の攻撃力を取得
+            if (status.CharacterData == null)
+            {
+                Debug.LogWarning("【ラピカ支援】CharacterDataが見つかりません！");
+                continue;
+            }
+
             // 基礎攻撃力の30%分を計算
-            float attackBonus = status.baseAttack * 0.3f;
+            float attackBonus = status.CharacterData.atk * 0.3f;
 
             // 20秒間の攻撃力アップバフを追加
             Buff buff = new Buff
@@ -160,7 +173,15 @@ public class RapcaLogic : ICharacterLogic
                 duration = 20.0f
             };
 
+            // バフを追加
             buffManager.AddBuff(buff);
+
+            // 行動速度アップを適用
+            PlayerController controller = player.GetComponent<PlayerController>();
+            if (controller != null)
+            {
+                controller.ApplyActionSpeedBuff(20.0f, 2.0f);
+            }
 
             Debug.Log($"【ラピカ支援】攻撃力アップ！ +{attackBonus} / 20秒");
         }

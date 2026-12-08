@@ -41,7 +41,15 @@ public class PlayerStatus : MonoBehaviour
     {
         get
         {
-            return baseAttack + buffManager.GetAttackBuff();
+            // 基礎攻撃力が0の場合はキャラ固有の攻撃力を使用
+            float attack = baseAttack;
+
+            if (attack == 0 && characterData != null)
+            {
+                attack = characterData.atk;
+            }
+
+            return attack + buffManager.GetAttackBuff();
         }
     }
 
@@ -91,6 +99,28 @@ public class PlayerStatus : MonoBehaviour
         Debug.Log(data.name + "の現在体力は" + currentHP);
         Debug.Log(data.name + "の攻撃力は" + baseAttack);
         Debug.Log(data.name + "の防御力は" + baseDefence);
+    }
+
+
+    //========================
+    // キャラクター固有ステータスから初期化
+    //========================
+    public void InitializeBaseStatus(CharacterData data)
+    {
+        // キャラクターデータを取得
+        characterData = data;
+
+        // キャラクター固有のステータスを設定
+        maxHP = data.hp;
+        currentHP = maxHP;
+
+        baseAttack = data.atk;
+        baseDefence = data.def;
+
+        Debug.Log(data.characterName + "の最大体力は" + maxHP);
+        Debug.Log(data.characterName + "の現在体力は" + currentHP);
+        Debug.Log(data.characterName + "の攻撃力は" + baseAttack);
+        Debug.Log(data.characterName + "の防御力は" + baseDefence);
     }
 
     public void Update()
