@@ -33,6 +33,9 @@ public class PlayerController : NetworkBehaviour
     private float originalMoveSpeed;         // 元の移動速度
     private float originalAnimatorSpeed = 1.0f; // 元のアニメーション速度
 
+    // 攻撃判定の速度バフ用変数
+    private SkillHitbox[] skillHitboxes; // プレイヤーの攻撃判定を管理
+
     void Start()
     {
     }
@@ -53,6 +56,9 @@ public class PlayerController : NetworkBehaviour
         // 元の速度を保存
         originalMoveSpeed = moveSpeed;
         originalAnimatorSpeed = anim != null ? anim.speed : 1.0f;
+
+        // 攻撃判定を取得
+        skillHitboxes = GetComponentsInChildren<SkillHitbox>(true);
 
         // キャラIDに応じてロジッククラスを生成してセットする
         switch (playerSetup.SelectedCharacterID)
@@ -94,6 +100,18 @@ public class PlayerController : NetworkBehaviour
             anim.speed = originalAnimatorSpeed * multiplier;
         }
 
+        // 攻撃判定の時間も行動速度に合わせる
+        if (skillHitboxes != null)
+        {
+            foreach (SkillHitbox hitbox in skillHitboxes)
+            {
+                if (hitbox != null)
+                {
+                    hitbox.SetActionSpeedMultiplier(multiplier);
+                }
+            }
+        }
+
         Debug.Log("【行動速度バフ】速度アップ！ " + multiplier + "倍 / " + duration + "秒");
 
         // 効果時間の管理を開始
@@ -111,6 +129,18 @@ public class PlayerController : NetworkBehaviour
         if (anim != null)
         {
             anim.speed = originalAnimatorSpeed;
+        }
+
+        // 攻撃判定の時間を元に戻す
+        if (skillHitboxes != null)
+        {
+            foreach (SkillHitbox hitbox in skillHitboxes)
+            {
+                if (hitbox != null)
+                {
+                    hitbox.SetActionSpeedMultiplier(1.0f);
+                }
+            }
         }
 
         actionSpeedCoroutine = null;
