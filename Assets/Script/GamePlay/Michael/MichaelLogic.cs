@@ -101,7 +101,7 @@ public class MichaelLogic : ICharacterLogic
         // “Áê‹Z‚Ì“–‚½‚è”»’è‚ğo‚·
         if (straightHitbox != null)
         {
-            straightHitbox.TriggerHitbox(600, 2.75f, 0.4f);
+            straightHitbox.TriggerSkillHitbox(600, 2.75f, 0.4f);
         }
 
     }
@@ -128,7 +128,7 @@ public class MichaelLogic : ICharacterLogic
         // “Áê‹Z‚Ì“–‚½‚è”»’è‚ğo‚·
         if (kostarpunchHitbox != null)
         {
-            kostarpunchHitbox.TriggerHitbox(1200, 3.0f, 0.5f);
+            kostarpunchHitbox.TriggerSkillHitbox(1200, 3.0f, 0.5f);
         }
     }
 

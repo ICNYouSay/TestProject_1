@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class Phase2TransitionState : EnemyState
@@ -15,10 +16,10 @@ public class Phase2TransitionState : EnemyState
             Debug.Log("【形態変化】第2形態へ移行！");
 
             // 立ち上がり中は無敵
-            boss.isInvincible = true;
+            boss.StartStandPoseInvincibility();
 
             // 立ち上がるアニメーションを再生
-            boss.PlayAnimation("Stand");
+            boss.PlayAnimation("StandPose");
         }
     }
 
@@ -41,7 +42,8 @@ public class Phase2TransitionState : EnemyState
         BossEnemy boss = enemy as BossEnemy;
         if (boss != null)
         {
-            boss.isInvincible = false; // 立ち上がったら無敵を解除
+            // 立ち上がったら無敵を解除
+            boss.EndStandPoseInvincibility();
         }
     }
 }

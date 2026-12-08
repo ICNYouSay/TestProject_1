@@ -102,7 +102,7 @@ public class RapcaLogic : ICharacterLogic
         // “Áê‹Z‚Ì“–‚½‚è”»’è‚ğo‚·
         if (timemagicHitbox != null)
         {
-            timemagicHitbox.TriggerHitbox(800, 3.0f, 1.0f);
+            timemagicHitbox.TriggerSkillHitbox(800, 3.0f, 1.0f);
         }
 
     }

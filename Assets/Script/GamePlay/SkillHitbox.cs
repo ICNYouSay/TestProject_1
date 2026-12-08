@@ -27,15 +27,44 @@ public class SkillHitbox : MonoBehaviour
     // ストラ専用：GenerateNineの連続攻撃用
     private Coroutine straGenerateNineCoroutine;
 
+    // 今回の攻撃がスキルかどうか
+    private bool isSkillAttack = false;
+
     void Awake()
     {
         _col = GetComponent<BoxCollider>();
         if (_col != null) _col.enabled = false; // 最初はOFF
     }
 
-    // スキル発動時に呼ぶ
+    // 通常攻撃用
     // 待ち時間 → ON → OFF を自動で行う
     public void TriggerHitbox()
+    {
+        StartHitbox(false);
+    }
+
+    // 引数で「ダメージ」「待ち時間」「持続時間」をその都度指定できる通常攻撃用
+    public void TriggerHitbox(int damage, float delay, float duration)
+    {
+        attackDamage = damage;
+        startDelay = delay;
+        activeDuration = duration;
+
+        StartHitbox(false);
+    }
+
+    // スキル攻撃用
+    public void TriggerSkillHitbox(int damage, float delay, float duration)
+    {
+        attackDamage = damage;
+        startDelay = delay;
+        activeDuration = duration;
+
+        StartHitbox(true);
+    }
+
+    // Hitboxの起動処理
+    private void StartHitbox(bool skillAttack)
     {
         if (_col == null) return;
 
@@ -46,6 +75,9 @@ public class SkillHitbox : MonoBehaviour
         CancelInvoke();
         _col.enabled = false;
 
+        // 今回の攻撃がスキルかどうか設定
+        isSkillAttack = skillAttack;
+
         // 新しい攻撃なので命中履歴をリセット
         hitEnemies.Clear();
 
@@ -54,17 +86,6 @@ public class SkillHitbox : MonoBehaviour
 
         // その後さらにactiveDuration秒後に判定をOFFにする
         Invoke(nameof(DisableHitbox), startDelay + activeDuration);
-    }
-
-    // 引数で「ダメージ」「待ち時間」「持続時間」をその都度指定できる便利バージョン
-    public void TriggerHitbox(int damage, float delay, float duration)
-    {
-        attackDamage = damage;
-        startDelay = delay;
-        activeDuration = duration;
-
-        // 通常の起動処理を呼ぶ
-        TriggerHitbox();
     }
 
     // ストラ専用：GenerateNine（9連撃）を開始する
@@ -83,6 +104,9 @@ public class SkillHitbox : MonoBehaviour
         CancelInvoke();
 
         _col.enabled = false;
+
+        // スキル攻撃として設定
+        isSkillAttack = true;
 
         // 新しい攻撃なので命中履歴をリセット
         hitEnemies.Clear();
@@ -215,7 +239,26 @@ public class SkillHitbox : MonoBehaviour
                     hitEffect.Play();
                 }
 
-                enemy.TakeDamage(attackDamage);
+                // ボスに命中した場合
+                if (enemy is BossEnemy boss)
+                {
+                    if (isSkillAttack)
+                    {
+                        // スキル攻撃なら怯ませる
+                        boss.TakeSkillDamage(attackDamage);
+                    }
+                    else
+                    {
+                        // 通常攻撃ならダメージのみ
+                        boss.TakeDamage(attackDamage);
+                    }
+                }
+                else
+                {
+                    // それ以外の敵は通常のダメージ処理
+                    enemy.TakeDamage(attackDamage);
+                }
+
                 Debug.Log($"【命中】{enemy.gameObject.name} に {attackDamage} ダメージ！");
             }
         }

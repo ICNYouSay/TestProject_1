@@ -1,5 +1,55 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1724347197018446104
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3097273836810408610}
+  - component: {fileID: 1791872876117240249}
+  m_Layer: 0
+  m_Name: LaserEffectPoint_3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3097273836810408610
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1724347197018446104}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.6466945, y: -0.43892753, z: 0.35031977, w: 0.51614416}
+  m_LocalPosition: {x: -0.065, y: -0.0873, z: 0.006}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 115188915469559312}
+  m_LocalEulerAnglesHint: {x: -158.897, y: 76.25, z: -84.965}
+--- !u!114 &1791872876117240249
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1724347197018446104}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35d396bcb8480c24eb784eebe6096a99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Effekseer::Effekseer.EffekseerEmitter
+  TimingOfUpdate: 0
+  EmitterScale: 1
+  TimeScale: 0
+  effectAsset: {fileID: 11400000, guid: 153007843b9f0384091954be031deca0, type: 2}
+  playOnStart: 0
+  isLooping: 0
 --- !u!1 &2191225264946591813
 GameObject:
   m_ObjectHideFlags: 0
@@ -431,10 +481,310 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b7fb4c7f0a04e67449771dd92c6284f5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::COD_Walk
-  dustPrefab: {fileID: 0}
+  dustPrefab: {fileID: 823766349821155184, guid: 27001b4418f86b74aab171a63d1c4d61, type: 3}
   backOffset: 0.25
   heightOffset: 0.1
   spawnDistance: 0.5
+--- !u!1 &6800966400631136703
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7277025085502453341}
+  - component: {fileID: 6583474615669575685}
+  m_Layer: 0
+  m_Name: LaserEffectPoint_4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7277025085502453341
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6800966400631136703}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.56276804, y: 0.3472267, z: -0.45103672, w: 0.59940946}
+  m_LocalPosition: {x: 0.06700006, y: -0.10700105, z: 0.029000035}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 115188915469559312}
+  m_LocalEulerAnglesHint: {x: -21.188, y: 82.268, z: -92.476}
+--- !u!114 &6583474615669575685
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6800966400631136703}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35d396bcb8480c24eb784eebe6096a99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Effekseer::Effekseer.EffekseerEmitter
+  TimingOfUpdate: 0
+  EmitterScale: 1
+  TimeScale: 0
+  effectAsset: {fileID: 11400000, guid: 153007843b9f0384091954be031deca0, type: 2}
+  playOnStart: 0
+  isLooping: 0
+--- !u!1 &6814004440666175898
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3455764015521743047}
+  - component: {fileID: 6028132956043707066}
+  m_Layer: 0
+  m_Name: LaserEffectPoint_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3455764015521743047
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6814004440666175898}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.2620086, y: 0.6567736, z: -0.6567736, w: 0.2620086}
+  m_LocalPosition: {x: 0.04, y: -0.166, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 115188915469559312}
+  m_LocalEulerAnglesHint: {x: 46.503, y: 90, z: -90}
+--- !u!114 &6028132956043707066
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6814004440666175898}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35d396bcb8480c24eb784eebe6096a99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Effekseer::Effekseer.EffekseerEmitter
+  TimingOfUpdate: 0
+  EmitterScale: 1
+  TimeScale: 0
+  effectAsset: {fileID: 11400000, guid: 153007843b9f0384091954be031deca0, type: 2}
+  playOnStart: 0
+  isLooping: 0
+--- !u!1 &7299287863643687746
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6763676125562875866}
+  - component: {fileID: 4611995911784881601}
+  m_Layer: 0
+  m_Name: LaserEffectPoint_7
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6763676125562875866
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7299287863643687746}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.5735764, y: 0, z: 0, w: 0.8191521}
+  m_LocalPosition: {x: 5.293956e-25, y: -0.00469546, z: 0.064143084}
+  m_LocalScale: {x: 3, y: 3, z: 3}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 115188915469559312}
+  m_LocalEulerAnglesHint: {x: -70, y: 0, z: 0}
+--- !u!114 &4611995911784881601
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7299287863643687746}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35d396bcb8480c24eb784eebe6096a99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Effekseer::Effekseer.EffekseerEmitter
+  TimingOfUpdate: 0
+  EmitterScale: 1
+  TimeScale: 0
+  effectAsset: {fileID: 11400000, guid: 153007843b9f0384091954be031deca0, type: 2}
+  playOnStart: 0
+  isLooping: 0
+--- !u!1 &7803965789330201182
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3181279666714858442}
+  - component: {fileID: 8606683987913908454}
+  m_Layer: 0
+  m_Name: LaserEffectPoint_5
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3181279666714858442
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7803965789330201182}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.28231013, y: -0.73937213, z: 0.56603026, w: 0.23073713}
+  m_LocalPosition: {x: -0.03999689, y: -0.16501899, z: -0.000000019073486}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 115188915469559312}
+  m_LocalEulerAnglesHint: {x: 44.97, y: -110.931, z: 73.594}
+--- !u!114 &8606683987913908454
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7803965789330201182}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35d396bcb8480c24eb784eebe6096a99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Effekseer::Effekseer.EffekseerEmitter
+  TimingOfUpdate: 0
+  EmitterScale: 1
+  TimeScale: 0
+  effectAsset: {fileID: 11400000, guid: 153007843b9f0384091954be031deca0, type: 2}
+  playOnStart: 0
+  isLooping: 0
+--- !u!1 &8649761534047697636
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7462408194371623639}
+  - component: {fileID: 3737277104998801980}
+  m_Layer: 0
+  m_Name: LaserEffectPoint_6
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7462408194371623639
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8649761534047697636}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.5735764, y: 0, z: 0, w: 0.8191521}
+  m_LocalPosition: {x: -0, y: -0.032, z: 0.092}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 115188915469559312}
+  m_LocalEulerAnglesHint: {x: -70, y: 0, z: 0}
+--- !u!114 &3737277104998801980
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8649761534047697636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35d396bcb8480c24eb784eebe6096a99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Effekseer::Effekseer.EffekseerEmitter
+  TimingOfUpdate: 0
+  EmitterScale: 1
+  TimeScale: 0
+  effectAsset: {fileID: 11400000, guid: 153007843b9f0384091954be031deca0, type: 2}
+  playOnStart: 0
+  isLooping: 0
+--- !u!1 &8927615881631455005
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1206766910095072618}
+  - component: {fileID: 5596917458992221907}
+  m_Layer: 0
+  m_Name: LaserEffectPoint_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1206766910095072618
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8927615881631455005}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 0.014, y: -0.017, z: -0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 115188915469559312}
+  m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
+--- !u!114 &5596917458992221907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8927615881631455005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35d396bcb8480c24eb784eebe6096a99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Effekseer::Effekseer.EffekseerEmitter
+  TimingOfUpdate: 0
+  EmitterScale: 1
+  TimeScale: 0
+  effectAsset: {fileID: 11400000, guid: 153007843b9f0384091954be031deca0, type: 2}
+  playOnStart: 0
+  isLooping: 0
 --- !u!1001 &437837384996700667
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -489,7 +839,28 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: bb2980900b5b79c499b0b7e76855c9f3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1206766910095072618}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: bb2980900b5b79c499b0b7e76855c9f3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3455764015521743047}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: bb2980900b5b79c499b0b7e76855c9f3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3097273836810408610}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: bb2980900b5b79c499b0b7e76855c9f3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7277025085502453341}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: bb2980900b5b79c499b0b7e76855c9f3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3181279666714858442}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: bb2980900b5b79c499b0b7e76855c9f3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7462408194371623639}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: bb2980900b5b79c499b0b7e76855c9f3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6763676125562875866}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bb2980900b5b79c499b0b7e76855c9f3, type: 3}
       insertIndex: -1
@@ -497,6 +868,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bb2980900b5b79c499b0b7e76855c9f3, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1894289868477396527}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bb2980900b5b79c499b0b7e76855c9f3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7878620182957046756}
   m_SourcePrefab: {fileID: 100100000, guid: bb2980900b5b79c499b0b7e76855c9f3, type: 3}
 --- !u!4 &115188915469559312 stripped
 Transform:
@@ -542,3 +916,23 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &7878620182957046756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 779944181552413866}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 244132d072b2fcf4c973673ee60ef361, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EffectEvent
+  effect:
+  - {fileID: 5596917458992221907}
+  - {fileID: 6028132956043707066}
+  - {fileID: 1791872876117240249}
+  - {fileID: 6583474615669575685}
+  - {fileID: 8606683987913908454}
+  - {fileID: 3737277104998801980}
+  - {fileID: 4611995911784881601}
