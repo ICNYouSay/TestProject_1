@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: -9083500331430149628}
   - component: {fileID: -945846137626508812}
   - component: {fileID: 8922268810441386383}
+  - component: {fileID: 929106554212620687}
   m_Layer: 0
   m_Name: PlayerData
   m_TagString: Player
@@ -128,6 +129,7 @@ MonoBehaviour:
   - {fileID: 5196148582981620815}
   - {fileID: 2402871098239192711}
   - {fileID: 866457387225006319}
+  - {fileID: 929106554212620687}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &5196148582981620815
 MonoBehaviour:
@@ -179,6 +181,7 @@ MonoBehaviour:
   characterData: {fileID: 0}
   buffManager: {fileID: 8922268810441386383}
   abilityList: {fileID: 11400000, guid: 2c14c3b150f95c74bb4f7fc8e9abc16b, type: 2}
+  isInvincible: 0
 --- !u!114 &8922268810441386383
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -192,3 +195,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BuffManager
   buffs: []
+--- !u!114 &929106554212620687
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2781576142622538108}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e793e6f5926c41340aec65f9a052dddb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NetworkActionSpeedBuff

@@ -2,7 +2,6 @@
 using Fusion;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using System.Collections;
 
 [RequireComponent(typeof(CharacterController))]
 public class PlayerController : NetworkBehaviour
@@ -29,9 +28,8 @@ public class PlayerController : NetworkBehaviour
     private Gamepad gamepad;
 
     // 行動速度バフ用変数
-    private Coroutine actionSpeedCoroutine; // 行動速度バフの時間管理
-    private float originalMoveSpeed;         // 元の移動速度
-    private float originalAnimatorSpeed = 1.0f; // 元のアニメーション速度
+    private float originalMoveSpeed;             // 元の移動速度
+    private float originalAnimatorSpeed = 1.0f;  // 元のアニメーション速度
 
     // 攻撃判定の速度バフ用変数
     private SkillHitbox[] skillHitboxes; // プレイヤーの攻撃判定を管理
@@ -82,15 +80,9 @@ public class PlayerController : NetworkBehaviour
         }
     }
 
-    // 行動速度バフ処理
-    public void ApplyActionSpeedBuff(float duration, float multiplier)
+    // ネットワーク同期された行動速度倍率を反映
+    public void SetActionSpeedMultiplier(float multiplier)
     {
-        // すでにバフ中なら、前の時間処理を停止
-        if (actionSpeedCoroutine != null)
-        {
-            StopCoroutine(actionSpeedCoroutine);
-        }
-
         // 移動速度を変更
         moveSpeed = originalMoveSpeed * multiplier;
 
@@ -112,40 +104,7 @@ public class PlayerController : NetworkBehaviour
             }
         }
 
-        Debug.Log("【行動速度バフ】速度アップ！ " + multiplier + "倍 / " + duration + "秒");
-
-        // 効果時間の管理を開始
-        actionSpeedCoroutine = StartCoroutine(ActionSpeedBuffCoroutine(duration));
-    }
-
-    // 行動速度アップバフの効果時間管理
-    private IEnumerator ActionSpeedBuffCoroutine(float duration)
-    {
-        yield return new WaitForSeconds(duration);
-
-        // 元の速度に戻す
-        moveSpeed = originalMoveSpeed;
-
-        if (anim != null)
-        {
-            anim.speed = originalAnimatorSpeed;
-        }
-
-        // 攻撃判定の時間を元に戻す
-        if (skillHitboxes != null)
-        {
-            foreach (SkillHitbox hitbox in skillHitboxes)
-            {
-                if (hitbox != null)
-                {
-                    hitbox.SetActionSpeedMultiplier(1.0f);
-                }
-            }
-        }
-
-        actionSpeedCoroutine = null;
-
-        Debug.Log("【行動速度バフ】効果終了");
+        Debug.Log("【行動速度バフ】速度変更！ " + multiplier + "倍");
     }
 
     private void Update()

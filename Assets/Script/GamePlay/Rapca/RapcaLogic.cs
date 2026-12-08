@@ -135,7 +135,8 @@ public class RapcaLogic : ICharacterLogic
         ApplyPowerBuffToAllPlayers();
     }
 
-    // 味方全員に攻撃力アップのバフを付与する
+
+    // 味方全員に攻撃力アップ・行動速度アップのバフを付与する
     private void ApplyPowerBuffToAllPlayers()
     {
         // Playerタグが付いているオブジェクトをすべて取得
@@ -176,16 +177,24 @@ public class RapcaLogic : ICharacterLogic
             // バフを追加
             buffManager.AddBuff(buff);
 
-            // 行動速度アップを適用
-            PlayerController controller = player.GetComponent<PlayerController>();
-            if (controller != null)
+            // ネットワーク同期された行動速度バフを取得
+            NetworkActionSpeedBuff networkBuff =
+                player.GetComponent<NetworkActionSpeedBuff>();
+
+            if (networkBuff != null)
             {
-                controller.ApplyActionSpeedBuff(20.0f, 2.0f);
+                // State Authorityに20秒間・2倍速の適用を要求
+                networkBuff.RPC_ApplyActionSpeedBuff(20.0f, 2.0f);
+            }
+            else
+            {
+                Debug.LogWarning("【ラピカ支援】NetworkActionSpeedBuffが見つかりません！");
             }
 
             Debug.Log($"【ラピカ支援】攻撃力アップ！ +{attackBonus} / 20秒");
         }
     }
+
 
     public void Move(NetworkCharacterController ncc, Vector3 inputVector)
     {
