@@ -130,9 +130,10 @@ public class StraLogic : ICharacterLogic
         // 1回だけダメージを与える
         if (JudgmentRayHitbox != null)
         {
-            JudgmentRayHitbox.TriggerHitbox(1100, 7.0f, 1.0f);
+            JudgmentRayHitbox.TriggerSkillHitbox(1100, 7.0f, 1.0f);
         }
     }
+
 
 
     // 特殊技B：GenerateNine（9ヒット）
@@ -146,6 +147,12 @@ public class StraLogic : ICharacterLogic
         if (straAnim != null)
         {
             straAnim.PlayGenerateNine();
+        }
+
+        // 特殊技発動から終了まで無敵（約10秒）
+        if (playerStatus != null)
+        {
+            playerStatus.SetInvincible(10.0f);
         }
 
         // 9連撃の当たり判定
@@ -162,7 +169,6 @@ public class StraLogic : ICharacterLogic
             );
         }
     }
-
 
     public void Move(NetworkCharacterController ncc, Vector3 inputVector)
     {

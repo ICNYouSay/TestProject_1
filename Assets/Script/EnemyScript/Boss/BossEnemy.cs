@@ -256,8 +256,22 @@ public class BossEnemy : EnemyBase
         currentTarget = nearestPlayer;
     }
 
-    // プレイヤーからダメージを受けたときの処理
+
+
+    // プレイヤーから通常攻撃を受けたときの処理
     public override void TakeDamage(int damage)
+    {
+        ApplyDamage(damage, false);
+    }
+
+    // プレイヤーからスキル攻撃を受けたときの処理
+    public void TakeSkillDamage(int damage)
+    {
+        ApplyDamage(damage, true);
+    }
+
+    // ダメージ処理
+    private void ApplyDamage(int damage, bool isSkill)
     {
         // 無敵状態ならダメージ処理を呼ばない
         if (isInvincible)
@@ -276,6 +290,19 @@ public class BossEnemy : EnemyBase
         invincibilityTimer = 0.2f;
         isInvincible = true;
 
+        // HPが0になったら死亡ステートへ
+        if (bossStatus != null && bossStatus.IsDead())
+        {
+            ChangeState(bossDyingState);
+            return;
+        }
+
+        // スキル攻撃の場合のみ怯みアニメーション
+        if (isSkill)
+        {
+            PlayAnimation("Knock");
+        }
+
         // まだ第2形態ではなくHPが最大HPの半分以下になった時
         if (!isPhase2 && bossStatus != null)
         {
@@ -285,13 +312,6 @@ public class BossEnemy : EnemyBase
                 ChangeState(phase2TransitionState);
             }
         }
-
-        // HPが0になったら死亡ステートへ
-        if (bossStatus != null && bossStatus.IsDead())
-        {
-            ChangeState(bossDyingState);
-        }
-
     }
 
     // 第2形態に移行するときの処理
