@@ -159,6 +159,7 @@ GameObject:
   - component: {fileID: 5329622974089276613}
   - component: {fileID: 4097421609944189255}
   - component: {fileID: 4525799506177880500}
+  - component: {fileID: 27997265785137810}
   m_Layer: 7
   m_Name: Michael
   m_TagString: Untagged
@@ -223,6 +224,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &27997265785137810
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2899667008045239575}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 619a47368b2b78346a0034e8ddeefab5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuffManager
+  buffs: []
 --- !u!1 &5552405719724181757
 GameObject:
   m_ObjectHideFlags: 0
