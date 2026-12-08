@@ -99,7 +99,7 @@ public class CailLogic : ICharacterLogic
         // “Áê‹Z‚Ì“–‚½‚è”»’è‚ğo‚·
         if (gungnirHitbox != null)
         {
-            gungnirHitbox.TriggerHitbox(1200, 3.0f, 0.3f);
+            gungnirHitbox.TriggerSkillHitbox(1200, 3.0f, 0.3f);
         }
     }
 
@@ -119,7 +119,7 @@ public class CailLogic : ICharacterLogic
         // “Áê‹Z‚Ì“–‚½‚è”»’è‚ğo‚·
         if (yburnHitbox != null)
         {
-            yburnHitbox.TriggerHitbox(1000, 4.5f, 0.3f);
+            yburnHitbox.TriggerSkillHitbox(1000, 4.5f, 0.3f);
         }
     }
 

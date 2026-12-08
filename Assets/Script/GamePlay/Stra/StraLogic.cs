@@ -1,4 +1,3 @@
-
 using Fusion;
 using UnityEngine;
 
@@ -24,6 +23,8 @@ public class StraLogic : ICharacterLogic
         // アニメーションがついているモデルの子供からSkillHitboxを自動取得する
         if (anim != null)
         {
+            playerStatus = anim.transform.root.GetComponent<PlayerStatus>();
+
             _animator = anim.GetComponent<Animator>();
 
             if (_animator == null)
@@ -66,10 +67,10 @@ public class StraLogic : ICharacterLogic
 
         ncc.Move(Vector3.zero);
 
-        // コンボ段階に応じた通常攻撃アニメーション
-        if (straAnim != null)
+        // トリガーを引く
+        if (_animator != null)
         {
-            straAnim.PlayNormalAttack(comboStep);
+            _animator.SetTrigger("Attack");
         }
 
         // 段数に応じた当たり判定を出す
@@ -79,7 +80,7 @@ public class StraLogic : ICharacterLogic
                 Debug.Log("【ストラ通常 1段目】");
 
                 if (normalAttackHitbox != null)
-                    normalAttackHitbox.TriggerHitbox(50, 0.2f, 0.2f);
+                    normalAttackHitbox.TriggerHitbox(50, 0.12f, 0.2f);
 
                 break;
 
@@ -87,7 +88,7 @@ public class StraLogic : ICharacterLogic
                 Debug.Log("【ストラ通常 2段目】");
 
                 if (normalAttackHitbox != null)
-                    normalAttackHitbox.TriggerHitbox(70, 0.3f, 0.2f);
+                    normalAttackHitbox.TriggerHitbox(70, 0.12f, 0.2f);
 
                 break;
 
@@ -95,10 +96,15 @@ public class StraLogic : ICharacterLogic
                 Debug.Log("【ストラ通常 3段目フィニッシュ！】");
 
                 if (normalAttackHitbox != null)
-                    normalAttackHitbox.TriggerHitbox(100, 0.3f, 0.3f);
+                    normalAttackHitbox.TriggerHitbox(100, 0.2f, 0.3f);
 
                 comboStep = 0;
                 break;
+        }
+
+        if (_animator != null)
+        {
+            _animator.SetBool("CanWalk", true);
         }
     }
 
@@ -124,9 +130,10 @@ public class StraLogic : ICharacterLogic
         // 1回だけダメージを与える
         if (JudgmentRayHitbox != null)
         {
-            JudgmentRayHitbox.TriggerHitbox(1100, 7.0f, 1.0f);
+            JudgmentRayHitbox.TriggerSkillHitbox(1100, 7.0f, 1.0f);
         }
     }
+
 
 
     // 特殊技B：GenerateNine（9ヒット）
@@ -140,6 +147,12 @@ public class StraLogic : ICharacterLogic
         if (straAnim != null)
         {
             straAnim.PlayGenerateNine();
+        }
+
+        // 特殊技発動から終了まで無敵（約10秒）
+        if (playerStatus != null)
+        {
+            playerStatus.SetInvincible(10.0f);
         }
 
         // 9連撃の当たり判定
@@ -156,7 +169,6 @@ public class StraLogic : ICharacterLogic
             );
         }
     }
-
 
     public void Move(NetworkCharacterController ncc, Vector3 inputVector)
     {
