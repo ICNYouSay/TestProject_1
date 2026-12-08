@@ -45,6 +45,7 @@ public class BossEnemy : EnemyBase
     [Header("ボスの状態フラグ")]
     public bool isDefeated = false; 　　　　　　　　　　　　　　　// ボス撃破フラグ
     public bool isInvincible = false;                             // 無敵かどうか
+    private bool isStandPoseInvincible = false;                   // StandPose専用の無敵フラグ
     public BiteState BiteState => biteState;
     public ClawState ClawState => clawState;
     public TailState TailState => tailstate;
@@ -274,7 +275,7 @@ public class BossEnemy : EnemyBase
     private void ApplyDamage(int damage, bool isSkill)
     {
         // 無敵状態ならダメージ処理を呼ばない
-        if (isInvincible)
+        if (isInvincible || isStandPoseInvincible)
         {
             Debug.Log("ボスは無敵だ！攻撃は効かない！");
             return;
@@ -514,6 +515,20 @@ public class BossEnemy : EnemyBase
         {
             Destroy(this.gameObject);
         }
+    }
+
+    // StandPose開始時に無敵にする
+    public void StartStandPoseInvincibility()
+    {
+        isStandPoseInvincible = true;
+        Debug.Log("【StandPose】無敵開始！");
+    }
+
+    // StandPose終了時に無敵を解除する
+    public void EndStandPoseInvincibility()
+    {
+        isStandPoseInvincible = false;
+        Debug.Log("【StandPose】無敵終了！");
     }
 
     public override bool IsDead()
