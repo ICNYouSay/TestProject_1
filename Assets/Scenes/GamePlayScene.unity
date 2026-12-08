@@ -1162,9 +1162,9 @@ MonoBehaviour:
   TimingOfUpdate: 0
   EmitterScale: 1
   TimeScale: 0
-  effectAsset: {fileID: 11400000, guid: f261c5dc8df32664cb9b9e709fab66e6, type: 2}
+  effectAsset: {fileID: 11400000, guid: dca1de3a210923748b52bb92e7ac2599, type: 2}
   playOnStart: 0
-  isLooping: 0
+  isLooping: 1
 --- !u!4 &411571717
 Transform:
   m_ObjectHideFlags: 0
@@ -2321,7 +2321,7 @@ MonoBehaviour:
   EmitterScale: 0
   TimeScale: 0
   effectAsset: {fileID: 11400000, guid: f261c5dc8df32664cb9b9e709fab66e6, type: 2}
-  playOnStart: 1
+  playOnStart: 0
   isLooping: 0
 --- !u!1 &1230797961
 GameObject:
