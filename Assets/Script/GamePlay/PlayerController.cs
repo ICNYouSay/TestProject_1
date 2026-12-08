@@ -63,8 +63,6 @@ public class PlayerController : NetworkBehaviour
                 _currentLogic.Initialize(GetComponentInChildren<Rapca_Animation>());
                 break;
         }
-
-		// 見た目のモデルを Instantiate して子に配置
 	}
 
 	private void Update()
