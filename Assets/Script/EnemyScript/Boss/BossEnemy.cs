@@ -298,11 +298,22 @@ public class BossEnemy : EnemyBase
             return;
         }
 
+
         // スキル攻撃の場合のみ怯みアニメーション
         if (isSkill)
         {
-            PlayAnimation("Knock");
+            // 第2形態なら立ち姿の怯みを再生
+            if (isPhase2)
+            {
+                PlayAnimation("StandKnock");
+            }
+            // 第1形態なら通常の怯みを再生
+            else
+            {
+                PlayAnimation("Knock");
+            }
         }
+
 
         // まだ第2形態ではなくHPが最大HPの半分以下になった時
         if (!isPhase2 && bossStatus != null)
