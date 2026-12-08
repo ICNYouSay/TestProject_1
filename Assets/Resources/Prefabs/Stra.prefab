@@ -442,6 +442,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2238535395447988608}
   - component: {fileID: 5691147600862342633}
+  - component: {fileID: 5668177556422592009}
   m_Layer: 0
   m_Name: Stra
   m_TagString: Untagged
@@ -485,6 +486,19 @@ MonoBehaviour:
   backOffset: 0.25
   heightOffset: 0.1
   spawnDistance: 0.5
+--- !u!114 &5668177556422592009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5832392255962187175}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 619a47368b2b78346a0034e8ddeefab5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuffManager
+  buffs: []
 --- !u!1 &6800966400631136703
 GameObject:
   m_ObjectHideFlags: 0

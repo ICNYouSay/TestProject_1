@@ -141,6 +141,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4813094256029524279}
   - component: {fileID: 6696965494530054658}
+  - component: {fileID: 2882738722523941219}
   m_Layer: 6
   m_Name: Rapca
   m_TagString: PlayerModel
@@ -181,6 +182,19 @@ MonoBehaviour:
   backOffset: 0.25
   heightOffset: 0.1
   spawnDistance: 0.5
+--- !u!114 &2882738722523941219
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4573287216154303872}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 619a47368b2b78346a0034e8ddeefab5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuffManager
+  buffs: []
 --- !u!1 &6463329678856461331
 GameObject:
   m_ObjectHideFlags: 0
