@@ -110,7 +110,60 @@ public class RapcaLogic : ICharacterLogic
     // 特殊技Bの処理
     public void UniqueSkillB(NetworkCharacterController ncc)
     {
-        
+        // 発動中は移動を止める
+        ncc.Move(Vector3.zero);
+
+        // Animatorのトリガーを引く
+        if (_animator != null)
+        {
+            _animator.SetTrigger("Hope");
+        }
+
+        // 特殊技発動中の無敵
+        if (playerStatus != null)
+        {
+            playerStatus.SetInvincible(5.0f);
+        }
+
+        // 味方全員に攻撃力アップのバフを付与
+        ApplyPowerBuffToAllPlayers();
+    }
+
+    // 味方全員に攻撃力アップのバフを付与する
+    private void ApplyPowerBuffToAllPlayers()
+    {
+        // Playerタグが付いているオブジェクトをすべて取得
+        GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
+
+        foreach (GameObject player in players)
+        {
+            // プレイヤーのステータスを取得
+            PlayerStatus status = player.GetComponent<PlayerStatus>();
+
+            // バフマネージャーを取得
+            BuffManager buffManager = player.GetComponent<BuffManager>();
+
+            // 必要なコンポーネントがなければスキップ
+            if (status == null || buffManager == null)
+            {
+                Debug.LogWarning("【ラピカ支援】PlayerStatusまたはBuffManagerが見つかりません！");
+                continue;
+            }
+
+            // 基礎攻撃力の30%分を計算
+            float attackBonus = status.baseAttack * 0.3f;
+
+            // 20秒間の攻撃力アップバフを追加
+            Buff buff = new Buff
+            {
+                attack = attackBonus,
+                duration = 20.0f
+            };
+
+            buffManager.AddBuff(buff);
+
+            Debug.Log($"【ラピカ支援】攻撃力アップ！ +{attackBonus} / 20秒");
+        }
     }
 
     public void Move(NetworkCharacterController ncc, Vector3 inputVector)
