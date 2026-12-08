@@ -4156,6 +4156,7 @@ GameObject:
   - component: {fileID: 1874011466}
   - component: {fileID: 1874011467}
   - component: {fileID: 1874011468}
+  - component: {fileID: 1874011469}
   m_Layer: 0
   m_Name: BoosRoot
   m_TagString: Enemy
@@ -4352,6 +4353,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2c9ac26756d4d324fbcdf3009d63ae51, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossNetworkDriver
+--- !u!114 &1874011469
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1874011458}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 619a47368b2b78346a0034e8ddeefab5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuffManager
+  buffs: []
 --- !u!1001 &1908754317
 PrefabInstance:
   m_ObjectHideFlags: 0
