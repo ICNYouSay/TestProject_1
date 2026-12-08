@@ -173,7 +173,15 @@ public class RapcaLogic : ICharacterLogic
                 duration = 20.0f
             };
 
+            // バフを追加
             buffManager.AddBuff(buff);
+
+            // 行動速度アップを適用
+            PlayerController controller = player.GetComponent<PlayerController>();
+            if (controller != null)
+            {
+                controller.ApplyActionSpeedBuff(20.0f, 2.0f);
+            }
 
             Debug.Log($"【ラピカ支援】攻撃力アップ！ +{attackBonus} / 20秒");
         }
