@@ -3198,6 +3198,37 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1567403418}
   m_CullTransparentMesh: 1
+--- !u!1 &1591263682
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1591263683}
+  m_Layer: 0
+  m_Name: ShotPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1591263683
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1591263682}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.111320496, y: 3.48, z: 0.54}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1874011459}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1609072628
 GameObject:
   m_ObjectHideFlags: 0
@@ -4183,6 +4214,7 @@ Transform:
   - {fileID: 366121279}
   - {fileID: 18525597}
   - {fileID: 1770057078}
+  - {fileID: 1591263683}
   - {fileID: 210849776}
   - {fileID: 1541912997}
   - {fileID: 1731287508}
@@ -4212,6 +4244,8 @@ MonoBehaviour:
   tailHitbox: {fileID: 18525599}
   fireballPrefab: {fileID: 783980776254546810, guid: f11dc7d26cec3084abd28ee250066d3c, type: 3}
   fireballPoint: {fileID: 1770057078}
+  shotPrefab: {fileID: 783980776254546810, guid: fd1e65602ca227249b3824fc00e7555f, type: 3}
+  shotPoint: {fileID: 1591263683}
   breathDelay: 1.2
   rushHitbox: {fileID: 210849777}
   isPhase2: 0

@@ -12,7 +12,9 @@ public class BossEnemy : EnemyBase
     [SerializeField] private EnemyHitbox clawHitbox;              // クロー攻撃の当たり判定
     [SerializeField] private EnemyHitbox tailHitbox;              // しっぽ攻撃の当たり判定
     [SerializeField] private GameObject fireballPrefab;           // ブレスの弾のプレハブ
-    [SerializeField] private Transform  fireballPoint;            // 口元の発射位置
+    [SerializeField] private Transform  fireballPoint;            // ブレスの発射位置
+    [SerializeField] private GameObject shotPrefab;               // Shotの弾のプレハブ
+    [SerializeField] private Transform shotPoint;                 // Shotの発射位置
     [SerializeField] private float breathDelay;                   // 溜めモーションの待ち時間（秒）
     [SerializeField] private EnemyHitbox rushHitbox;              // 突進の当たり判定
 
@@ -32,6 +34,7 @@ public class BossEnemy : EnemyBase
     private BreathState breathState;                              // ブレス攻撃のステート
     private RushState rushState;                                  // 突進攻撃のステート
     private Phase2TransitionState phase2TransitionState;          // 第2形態のステート
+    private ShotState shotState;                                  // Shot攻撃のステート
     private BossDyingState bossDyingState;                        // ボス死亡時のステート
 
     [Header("ターゲット設定")]
@@ -52,6 +55,7 @@ public class BossEnemy : EnemyBase
     public BreathState BreathState => breathState;
     public RushState RushState => rushState;
     public Phase2TransitionState Phase2TransitionState => phase2TransitionState;
+    public ShotState ShotState => shotState;
     public BossDyingState BossDyingState => bossDyingState;
     public float AttackRange => attackRange;
     public bool IsPhase2 => isPhase2;
@@ -103,6 +107,7 @@ public class BossEnemy : EnemyBase
         breathState = new BreathState();
         rushState = new RushState();
         phase2TransitionState = new Phase2TransitionState();
+        shotState = new ShotState();
         bossDyingState = new BossDyingState();
     }
 
@@ -411,6 +416,23 @@ public class BossEnemy : EnemyBase
         {
             Instantiate(fireballPrefab, fireballPoint.position, fireballPoint.rotation);
             Debug.Log("火球を発射しました！");
+        }
+    }
+
+    // Shot攻撃の処理
+    public void ShotAttack()
+    {
+        Debug.Log("ボスの「Shot」処理実行！");
+
+        // 発射位置から弾を生成
+        if (shotPrefab != null && shotPoint != null)
+        {
+            Instantiate(shotPrefab, shotPoint.position, shotPoint.rotation);
+            Debug.Log("Shotの弾を発射しました！");
+        }
+        else
+        {
+            Debug.LogWarning("[BossEnemy] Shot用Prefabまたは発射位置が設定されていません！");
         }
     }
 
