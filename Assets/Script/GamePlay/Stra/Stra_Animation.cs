@@ -1,3 +1,4 @@
+
 using Fusion;
 using UnityEngine;
 
@@ -43,6 +44,7 @@ public class Stra_Animation : CharacterAnimation
     {
         if (anim != null)
         {
+            anim.SetBool("CanWalk", false);
             anim.SetTrigger("JudgmentRay");
         }
     }
@@ -52,7 +54,30 @@ public class Stra_Animation : CharacterAnimation
     {
         if (anim != null)
         {
+            anim.SetBool("CanWalk", false);
             anim.SetTrigger("GenerateNine");
+        }
+    }
+
+    // 特殊技A終了時に呼び出す
+    public void JudgmentRayFinished()
+    {
+        Debug.Log("JudgmentRay 終了！");
+
+        if (anim != null)
+        {
+            anim.SetBool("CanWalk", true);
+        }
+    }
+
+    // 特殊技B終了時に呼び出す
+    public void GenerateNineFinished()
+    {
+        Debug.Log("GenerateNine 終了！");
+
+        if (anim != null)
+        {
+            anim.SetBool("CanWalk", true);
         }
     }
 }

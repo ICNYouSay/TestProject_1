@@ -110,7 +110,6 @@ public class RapcaLogic : ICharacterLogic
         {
             timemagicHitbox.TriggerSkillHitbox(800, 3.0f, 1.0f);
         }
-
     }
 
     // 特殊技Bの処理
@@ -118,6 +117,9 @@ public class RapcaLogic : ICharacterLogic
     {
         // 発動中は移動を止める
         ncc.Move(Vector3.zero);
+
+        // 移動ロック開始
+        RapcaAnim.HopePressed();
 
         // Animatorのトリガーを引く
         if (_animator != null)

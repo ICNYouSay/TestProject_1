@@ -1,3 +1,4 @@
+
 using Fusion;
 using UnityEngine;
 
@@ -9,7 +10,7 @@ public class Michael_Animation : CharacterAnimation
 
     // キー入力判定用フラグ
     public bool _StraightPressed;
-    public bool _KOStarPunchPressed; 
+    public bool _KOStarPunchPressed;
 
     void Start()
     {
@@ -25,7 +26,18 @@ public class Michael_Animation : CharacterAnimation
     public void StraightPressed()
     {
         Debug.Log("G.O.ストレート発動！");
+        anim.SetBool("CanWalk", false);
         _StraightPressed = true;
+    }
+
+    public void StraightFinished()
+    {
+        Debug.Log("【確認】StraightFinishedが呼ばれた！");
+
+        anim.SetBool("CanWalk", true);
+        _StraightPressed = false;
+
+        Debug.Log("【確認】CanWalk = " + anim.GetBool("CanWalk"));
     }
 
     public void KOStarPunchPressed()
@@ -36,7 +48,16 @@ public class Michael_Animation : CharacterAnimation
         // Animator側のトリガーを引く
         if (anim != null)
         {
-            anim.SetTrigger("KOStarPunch"); 
+            anim.SetTrigger("KOStarPunch");
         }
     }
+
+    public void KOStarPunchFinished()
+    {
+        anim.SetBool("CanWalk", true);
+        _KOStarPunchPressed = false;
+
+        Debug.Log("K.O.スターパンチ終了！ CanWalk = " + anim.GetBool("CanWalk"));
+    }
+
 }
