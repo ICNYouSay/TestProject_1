@@ -292,10 +292,6 @@ public class BossEnemy : EnemyBase
             bossStatus.TakeDamage(damage);
         }
 
-        // ダメージを受けたら0.2秒だけ無敵にする
-        invincibilityTimer = 0.2f;
-        isInvincible = true;
-
         // HPが0になったら死亡ステートへ
         if (bossStatus != null && bossStatus.IsDead())
         {

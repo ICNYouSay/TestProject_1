@@ -75,8 +75,6 @@ public class SkillHitbox : MonoBehaviour
     // Hitboxの起動処理
     private void StartHitbox(bool skillAttack)
     {
-        Debug.Log($"【Hitbox起動予約】{gameObject.name} / Skill={skillAttack} / Time={Time.time}");
-
         if (_col == null) return;
 
         // 実行中のストラ専用連続攻撃を停止

@@ -15,7 +15,8 @@ public class CailLogic : ICharacterLogic
     // 通常攻撃（3段コンボ）用変数
     private int comboStep = 0;              // 現在のコンボ段数（0: 未攻撃, 1: 1段目, 2: 2段目, 3: 3段目）
     private float lastAttackTime = 0f;      // 最後に攻撃した時間
-    private float comboResetTime = 1.0f;    // コンボが途切れて1段目に戻るまでの猶予時間（秒）
+    private float comboResetTime = 1.2f;    // コンボが途切れて1段目に戻るまでの猶予時間（秒）
+    private float nextAttackTime = 0f;      // 次に攻撃できる時間（連打によるズレ防止）
 
     public void Initialize(CharacterAnimation anim)
     {
@@ -45,6 +46,12 @@ public class CailLogic : ICharacterLogic
     // 通常攻撃の処理
     public void NormalAttack(NetworkCharacterController ncc)
     {
+        // まだ前の攻撃の硬直中なら入力を無視する（連打で3連撃以上出る・アニメとズレるのを防止）
+        if (Time.time < nextAttackTime)
+        {
+            return;
+        }
+
         if (Time.time - lastAttackTime > comboResetTime)
         {
             comboStep = 0;
@@ -54,26 +61,30 @@ public class CailLogic : ICharacterLogic
         comboStep++;
         if (comboStep > 3) comboStep = 1;
 
-        // Triggerを鳴らすだけ
+        // Triggerを鳴らす（前回の余分なTriggerが残らないようにResetしてからSetする）
         if (_animator != null)
         {
+            _animator.ResetTrigger("Attack");
             _animator.SetTrigger("Attack");
         }
 
-        // 段数に応じた当たり判定を出す
+        // 段数に応じた当たり判定と硬直時間を出す
         switch (comboStep)
         {
             case 1:
                 Debug.Log("【通常攻撃 1段目】");
-                if (normalAttackHitbox != null) normalAttackHitbox.TriggerHitbox(50, 0.12f, 0.2f);
+                if (normalAttackHitbox != null) normalAttackHitbox.TriggerHitbox(50, 0.2f, 0.2f);
+                nextAttackTime = Time.time + 0.15f; // 1段目の硬直時間
                 break;
             case 2:
                 Debug.Log("【通常攻撃 2段目】");
-                if (normalAttackHitbox != null) normalAttackHitbox.TriggerHitbox(70, 0.12f, 0.2f);
+                if (normalAttackHitbox != null) normalAttackHitbox.TriggerHitbox(70, 0.2f, 0.2f);
+                nextAttackTime = Time.time + 0.15f; // 2段目の硬直時間
                 break;
             case 3:
                 Debug.Log("【通常攻撃 3段目フィニッシュ！】");
-                if (normalAttackHitbox != null) normalAttackHitbox.TriggerHitbox(150, 0.2f, 0.3f);
+                if (normalAttackHitbox != null) normalAttackHitbox.TriggerHitbox(150, 0.3f, 0.3f);
+                nextAttackTime = Time.time + 0.5f; // 3段目終わりの長めの硬直（これで3連撃でしっかり止まる）
                 comboStep = 0;
                 break;
         }
@@ -111,7 +122,7 @@ public class CailLogic : ICharacterLogic
         }
 
         // 特殊技の当たり判定を出す
-        if (yburnHitbox != null)        
+        if (yburnHitbox != null)
         {
             yburnHitbox.TriggerSkillHitbox(1000, 4.5f, 0.3f);
         }
