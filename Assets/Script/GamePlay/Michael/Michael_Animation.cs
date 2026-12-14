@@ -1,26 +1,25 @@
-
 using Fusion;
 using UnityEngine;
+using System.Collections;
 
 public class Michael_Animation : CharacterAnimation
 {
     private CharacterController controller;
     private Animator anim;
     private NetworkCharacterController _ncc;
+    private PlayerController playerController;
 
-    // キー入力判定用フラグ
     public bool _StraightPressed;
     public bool _KOStarPunchPressed;
+
+    private Coroutine resetCoroutine; // 保険用のタイマー
 
     void Start()
     {
         controller = GetComponentInParent<CharacterController>();
         anim = GetComponent<Animator>();
         _ncc = GetComponentInParent<NetworkCharacterController>();
-    }
-
-    private void Update()
-    {
+        playerController = GetComponentInParent<PlayerController>();
     }
 
     public void StraightPressed()
@@ -28,36 +27,54 @@ public class Michael_Animation : CharacterAnimation
         Debug.Log("G.O.ストレート発動！");
         anim.SetBool("CanWalk", false);
         _StraightPressed = true;
+
+        // もしイベントが呼ばれなくても1.5秒後には必ず動けるようにする（保険）
+        if (resetCoroutine != null) StopCoroutine(resetCoroutine);
+        resetCoroutine = StartCoroutine(ForceResetWalk(1.5f));
     }
 
     public void StraightFinished()
     {
-        Debug.Log("【確認】StraightFinishedが呼ばれた！");
-
+        if (resetCoroutine != null) StopCoroutine(resetCoroutine);
         anim.SetBool("CanWalk", true);
         _StraightPressed = false;
-
         Debug.Log("【確認】CanWalk = " + anim.GetBool("CanWalk"));
     }
 
     public void KOStarPunchPressed()
     {
         Debug.Log("K.O.スターパンチ発動！");
+        anim.SetBool("CanWalk", false);
         _KOStarPunchPressed = true;
 
-        // Animator側のトリガーを引く
         if (anim != null)
         {
             anim.SetTrigger("KOStarPunch");
         }
+
+        // もしイベントが呼ばれなくても、3.5秒後には必ず動けるようにする（保険）
+        if (resetCoroutine != null) StopCoroutine(resetCoroutine);
+        resetCoroutine = StartCoroutine(ForceResetWalk(3.5f));
     }
 
     public void KOStarPunchFinished()
     {
+        if (resetCoroutine != null) StopCoroutine(resetCoroutine);
         anim.SetBool("CanWalk", true);
         _KOStarPunchPressed = false;
-
         Debug.Log("K.O.スターパンチ終了！ CanWalk = " + anim.GetBool("CanWalk"));
     }
 
+    // 強制的に動けるように戻すタイマー
+    private IEnumerator ForceResetWalk(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        if (anim != null)
+        {
+            anim.SetBool("CanWalk", true);
+        }
+        _StraightPressed = false;
+        _KOStarPunchPressed = false;
+        Debug.Log("【保険発動】時間経過で CanWalk を true に戻しました！");
+    }
 }

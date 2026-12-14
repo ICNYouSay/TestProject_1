@@ -1,4 +1,3 @@
-
 using Fusion;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -137,17 +136,16 @@ public class PlayerController : NetworkBehaviour
             {
                 uniqueSkillBInput = true;
             }
+
             if (Input.GetMouseButtonDown(0))
             {
                 normalAttackInput = true;
             }
         }
-
     }
 
     public void PlayerWalk()
     {
-
         float moveX = 0.0f;
         float moveZ = 0.0f;
         Vector2 stickInput = Vector2.zero;
@@ -162,7 +160,6 @@ public class PlayerController : NetworkBehaviour
         {
             // 左スティックの入力値を取得
             stickInput = gamepad.leftStick.ReadValue();
-
         }
 
         // カメラ基準の方向計算
@@ -172,6 +169,7 @@ public class PlayerController : NetworkBehaviour
         cameraRight.y = 0;
 
         Vector3 inputDir = Vector3.zero;
+
         if (gamepad == null)
         {
             inputDir = (cameraForward.normalized * moveZ + cameraRight.normalized * moveX).normalized;
@@ -180,6 +178,7 @@ public class PlayerController : NetworkBehaviour
         {
             inputDir = (cameraForward.normalized * stickInput.y + cameraRight.normalized * stickInput.x).normalized;
         }
+
         Vector3 moveVelocity = Vector3.zero;
 
         if (inputDir.magnitude > 0.1f)
@@ -188,6 +187,7 @@ public class PlayerController : NetworkBehaviour
             Quaternion targetRotation = Quaternion.LookRotation(inputDir);
 
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, turnSpeed * Runner.DeltaTime);
+
             // 移動速度をセット
             moveVelocity = inputDir * moveSpeed;
 
@@ -201,46 +201,45 @@ public class PlayerController : NetworkBehaviour
         _currentLogic?.Move(_ncc, moveVelocity * Runner.DeltaTime);
     }
 
-
     public override void FixedUpdateNetwork()
     {
         // 入力権限がない場合は処理しない
         if (!Object.HasInputAuthority) return;
 
-
+        // 特殊スキルA
         if (uniqueSkillAInput)
         {
+            uniqueSkillAInput = false;
             _currentLogic?.UniqueSkillA(_ncc);
-            uniqueSkillAInput = false; // 入力フラグをリセット
         }
-
-        if (uniqueSkillBInput)
+        // 特殊スキルB
+        else if (uniqueSkillBInput)
         {
+            uniqueSkillBInput = false;
             _currentLogic?.UniqueSkillB(_ncc);
-            uniqueSkillBInput = false; // 入力フラグをリセット
         }
 
+        // 通常攻撃
         if (normalAttackInput)
         {
+            normalAttackInput = false;
             _currentLogic?.NormalAttack(_ncc);
-            normalAttackInput = false; // 入力フラグをリセット
         }
 
+        // 通常移動（AnimatorのCanWalkパラメータがある場合のみ制御）
         if (anim != null && anim.GetBool("CanWalk") == true)
         {
             PlayerWalk();
         }
         else if (anim == null)
         {
-            // Animatorがないキャラならそのまま歩かせる
             PlayerWalk();
         }
 
-        //もしY座標が一定値以下になったら、キャラクターをリスポーンさせる
+        // もしY座標が一定値以下になったら、キャラクターをリスポーンさせる
         if (transform.position.y <= -10)
         {
             transform.position = new Vector3(0, 5, 0);
         }
-
     }
 }

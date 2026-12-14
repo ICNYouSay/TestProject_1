@@ -1,4 +1,3 @@
-
 using Fusion;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -41,7 +40,6 @@ public class CailLogic : ICharacterLogic
                 if (hb.gameObject.name == "Cail_Normal_Hitbox") normalAttackHitbox = hb;
             }
         }
-
     }
 
     // ’ÊíUŒ‚‚Ìˆ—
@@ -55,8 +53,6 @@ public class CailLogic : ICharacterLogic
         lastAttackTime = Time.time;
         comboStep++;
         if (comboStep > 3) comboStep = 1;
-
-        ncc.Move(new Vector3(0, 0, 0));
 
         // Trigger‚ğ–Â‚ç‚·‚¾‚¯
         if (_animator != null)
@@ -89,7 +85,6 @@ public class CailLogic : ICharacterLogic
     public void UniqueSkillA(NetworkCharacterController ncc)
     {
         cailAnim.GungnirPressed();
-        ncc.Move(Vector3.zero);
 
         // “Áê‹Z”­“®’†‚Ì–³“G
         if (playerStatus != null)
@@ -109,8 +104,6 @@ public class CailLogic : ICharacterLogic
     {
         cailAnim.YburnPressed();
 
-        ncc.Move(new Vector3(0, 0, 0));
-
         // “Áê‹Z”­“®’†‚Ì–³“G
         if (playerStatus != null)
         {
@@ -118,7 +111,7 @@ public class CailLogic : ICharacterLogic
         }
 
         // “Áê‹Z‚Ì“–‚½‚è”»’è‚ğo‚·
-        if (yburnHitbox != null)
+        if (yburnHitbox != null)        
         {
             yburnHitbox.TriggerSkillHitbox(1000, 4.5f, 0.3f);
         }

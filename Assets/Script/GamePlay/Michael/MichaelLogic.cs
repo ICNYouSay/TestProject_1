@@ -112,11 +112,10 @@ public class MichaelLogic : ICharacterLogic
     {
         Debug.Log("【マイケル特殊技】K.O.スターパンチ！");
 
-        // Animatorのトリガーを引く
-        if (_animator != null)
+        // MichaelAnim 経由で発動させる
+        if (MichaelAnim != null)
         {
-            _animator.SetBool("CanWalk", false);
-            _animator.SetTrigger("KOStarPunch");
+            MichaelAnim.KOStarPunchPressed();
         }
 
         ncc.Move(new Vector3(0, 0, 0));

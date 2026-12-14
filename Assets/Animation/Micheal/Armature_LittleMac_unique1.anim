@@ -5249,7 +5249,7 @@ AnimationClip:
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
-  - time: 2.7083333
+  - time: 2.75
     functionName: StraightFinished
     data: 
     objectReferenceParameter: {fileID: 0}

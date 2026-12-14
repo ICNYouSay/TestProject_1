@@ -11470,7 +11470,7 @@ AnimationClip:
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
-  - time: 3.3333333
+  - time: 3.375
     functionName: KOStarPunchFinished
     data: 
     objectReferenceParameter: {fileID: 0}

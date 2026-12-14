@@ -75,6 +75,8 @@ public class SkillHitbox : MonoBehaviour
     // Hitbox‚Ì‹N“®ˆ—
     private void StartHitbox(bool skillAttack)
     {
+        Debug.Log($"yHitbox‹N“®—\–ñz{gameObject.name} / Skill={skillAttack} / Time={Time.time}");
+
         if (_col == null) return;
 
         // Às’†‚ÌƒXƒgƒ‰ê—p˜A‘±UŒ‚‚ğ’â~
@@ -210,6 +212,8 @@ public class SkillHitbox : MonoBehaviour
 
     private void ActivateHitbox()
     {
+        Debug.Log($"yHitbox—LŒø‰»z{gameObject.name} / Time={Time.time}");
+
         if (_col != null) _col.enabled = true; // ”»’èON
     }
 
