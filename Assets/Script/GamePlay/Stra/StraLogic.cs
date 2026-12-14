@@ -15,6 +15,7 @@ public class StraLogic : ICharacterLogic
     private int comboStep = 0;
     private float lastAttackTime = 0f;
     private float comboResetTime = 1.0f;
+    private float nextAttackTime = 0f;       // 次に攻撃できる時間（連打によるズレ防止）
 
     public void Initialize(CharacterAnimation anim)
     {
@@ -53,6 +54,12 @@ public class StraLogic : ICharacterLogic
     // 通常攻撃（3段コンボ）
     public void NormalAttack(NetworkCharacterController ncc)
     {
+        // まだ前の攻撃の硬直中なら入力を無視する
+        if (Time.time < nextAttackTime)
+        {
+            return;
+        }
+
         // 一定時間攻撃しなければコンボをリセット
         if (Time.time - lastAttackTime > comboResetTime)
         {
@@ -67,37 +74,28 @@ public class StraLogic : ICharacterLogic
 
         ncc.Move(Vector3.zero);
 
-        // トリガーを引く
-        if (_animator != null)
-        {
-            _animator.SetTrigger("Attack");
-        }
-
-        // 段数に応じた当たり判定を出す
+        // 段数に応じたアニメーションと当たり判定を直接再生する
         switch (comboStep)
         {
             case 1:
                 Debug.Log("【ストラ通常 1段目】");
-
-                if (normalAttackHitbox != null)
-                    normalAttackHitbox.TriggerHitbox(50, 0.12f, 0.2f);
-
+                if (_animator != null) _animator.Play("NormalAttack1", 0, 0f);
+                if (normalAttackHitbox != null) normalAttackHitbox.TriggerHitbox(50, 0.05f, 0.15f);
+                nextAttackTime = Time.time + 0.2f; // 1段目の硬直
                 break;
 
             case 2:
                 Debug.Log("【ストラ通常 2段目】");
-
-                if (normalAttackHitbox != null)
-                    normalAttackHitbox.TriggerHitbox(70, 0.12f, 0.2f);
-
+                if (_animator != null) _animator.Play("NormalAttack2", 0, 0f);
+                if (normalAttackHitbox != null) normalAttackHitbox.TriggerHitbox(70, 0.3f, 0.2f);
+                nextAttackTime = Time.time + 0.3f; // 2段目の硬直
                 break;
 
             case 3:
                 Debug.Log("【ストラ通常 3段目フィニッシュ！】");
-
-                if (normalAttackHitbox != null)
-                    normalAttackHitbox.TriggerHitbox(100, 0.2f, 0.3f);
-
+                if (_animator != null) _animator.Play("NormalAttack3", 0, 0f);
+                if (normalAttackHitbox != null) normalAttackHitbox.TriggerHitbox(100, 0.3f, 0.25f);
+                nextAttackTime = Time.time + 0.8f; // 3段目終わりの硬直
                 comboStep = 0;
                 break;
         }
@@ -133,8 +131,6 @@ public class StraLogic : ICharacterLogic
             JudgmentRayHitbox.TriggerSkillHitbox(1100, 7.0f, 1.0f);
         }
     }
-
-
 
     // 特殊技B：GenerateNine（9ヒット）
     public void UniqueSkillB(NetworkCharacterController ncc)
