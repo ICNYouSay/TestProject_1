@@ -30,6 +30,15 @@ public class SkillHitbox : MonoBehaviour
     // 今回の攻撃がスキルかどうか
     private bool isSkillAttack = false;
 
+    // 行動速度バフ用の倍率
+    private float actionSpeedMultiplier = 1.0f;
+
+    // 行動速度倍率を設定する
+    public void SetActionSpeedMultiplier(float multiplier)
+    {
+        actionSpeedMultiplier = Mathf.Max(0.01f, multiplier);
+    }
+
     void Awake()
     {
         _col = GetComponent<BoxCollider>();
@@ -81,11 +90,15 @@ public class SkillHitbox : MonoBehaviour
         // 新しい攻撃なので命中履歴をリセット
         hitEnemies.Clear();
 
+        // 行動速度に合わせて時間を調整
+        float adjustedDelay = startDelay / actionSpeedMultiplier;
+        float adjustedDuration = activeDuration / actionSpeedMultiplier;
+
         // 指定した秒数後に判定をONにする
-        Invoke(nameof(ActivateHitbox), startDelay);
+        Invoke(nameof(ActivateHitbox), adjustedDelay);
 
         // その後さらにactiveDuration秒後に判定をOFFにする
-        Invoke(nameof(DisableHitbox), startDelay + activeDuration);
+        Invoke(nameof(DisableHitbox), adjustedDelay + adjustedDuration);
     }
 
     // ストラ専用：GenerateNine（9連撃）を開始する
@@ -117,11 +130,11 @@ public class SkillHitbox : MonoBehaviour
         // GenerateNine開始
         straGenerateNineCoroutine = StartCoroutine(
             StraGenerateNineCoroutine(
-                delay,
-                firstSixInterval,
-                pauseAfterSix,
-                lastThreeInterval,
-                hitDuration
+                delay / actionSpeedMultiplier,
+                firstSixInterval / actionSpeedMultiplier,
+                pauseAfterSix / actionSpeedMultiplier,
+                lastThreeInterval / actionSpeedMultiplier,
+                hitDuration / actionSpeedMultiplier
             )
         );
     }

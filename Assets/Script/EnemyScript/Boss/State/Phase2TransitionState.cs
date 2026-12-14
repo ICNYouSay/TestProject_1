@@ -4,7 +4,7 @@ using UnityEngine;
 public class Phase2TransitionState : EnemyState
 {
     private float transitionTimer = 0f;
-    private float transitionDuration = 2.0f; // 立ち上がる演出にかかる時間（秒）
+    private float transitionDuration = 1.0f; // 立ち上がる演出にかかる時間（秒）
 
     public override void Enter(EnemyBase enemy)
     {

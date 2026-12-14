@@ -1,3 +1,4 @@
+
 using Fusion;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -60,7 +61,7 @@ public class MichaelLogic : ICharacterLogic
         // AnimatorのAttackトリガーを引く
         if (_animator != null)
         {
-            _animator.SetTrigger("Attack"); 
+            _animator.SetTrigger("Attack");
         }
 
         // 段数に応じた当たり判定を出す
@@ -89,7 +90,7 @@ public class MichaelLogic : ICharacterLogic
         // Animator側の「GOStraight」トリガーを引く
         if (_animator != null)
         {
-            _animator.SetTrigger("GOStraight"); 
+            _animator.SetTrigger("GOStraight");
         }
 
         // 特殊技発動中の無敵
@@ -114,6 +115,7 @@ public class MichaelLogic : ICharacterLogic
         // Animatorのトリガーを引く
         if (_animator != null)
         {
+            _animator.SetBool("CanWalk", false);
             _animator.SetTrigger("KOStarPunch");
         }
 
