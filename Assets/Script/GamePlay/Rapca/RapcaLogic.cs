@@ -15,6 +15,7 @@ public class RapcaLogic : ICharacterLogic
     private int comboStep = 0;
     private float lastAttackTime = 0f;
     private float comboResetTime = 1.0f;
+    private float nextAttackTime = 0f;     // 次に攻撃できる時間（連打によるズレ防止）
 
     // コンボごとのダメージ用変数
     private int currentAttackDamage = 50;
@@ -51,6 +52,12 @@ public class RapcaLogic : ICharacterLogic
     // 通常攻撃の処理
     public void NormalAttack(NetworkCharacterController ncc)
     {
+        // まだ前の攻撃の硬直中なら入力を無視する
+        if (Time.time < nextAttackTime)
+        {
+            return;
+        }
+
         if (Time.time - lastAttackTime > comboResetTime)
         {
             comboStep = 0;
@@ -62,28 +69,42 @@ public class RapcaLogic : ICharacterLogic
 
         ncc.Move(new Vector3(0, 0, 0));
 
-        // AnimatorのAttackトリガーを引く
+        // AnimatorのAttackトリガーを引く（余分なTriggerをリセットしてからSet）
         if (_animator != null)
         {
+            _animator.ResetTrigger("Attack");
             _animator.SetTrigger("Attack");
         }
 
-        // 段数に応じた当たり判定を出す
+        // 段数に応じたアニメーションと当たり判定を直接再生する
         switch (comboStep)
         {
             case 1:
                 Debug.Log("【ラピカ通常 1段目】");
-                if (normalAttackHitbox != null) normalAttackHitbox.TriggerHitbox(50, 0.2f, 0.2f);
+                if (_animator != null) _animator.Play("NormalAttack1", 0, 0f);
+                if (normalAttackHitbox != null) normalAttackHitbox.TriggerHitbox(50, 0.1f, 0.15f);
+                nextAttackTime = Time.time + 0.7f;
                 break;
+
             case 2:
                 Debug.Log("【ラピカ通常 2段目】");
-                if (normalAttackHitbox != null) normalAttackHitbox.TriggerHitbox(70, 0.2f, 0.2f);
+                if (_animator != null) _animator.Play("NormalAttack2", 0, 0f);
+                if (normalAttackHitbox != null) normalAttackHitbox.TriggerHitbox(70, 0.15f, 0.2f);
+                nextAttackTime = Time.time + 0.8f;
                 break;
+
             case 3:
                 Debug.Log("【ラピカ通常 3段目フィニッシュ！】");
-                if (normalAttackHitbox != null) normalAttackHitbox.TriggerHitbox(100, 0.2f, 0.3f);
+                if (_animator != null) _animator.Play("NormalAttack3", 0, 0f);
+                if (normalAttackHitbox != null) normalAttackHitbox.TriggerHitbox(100, 0.2f, 0.25f);
+                nextAttackTime = Time.time + 0.8f;
                 comboStep = 0;
                 break;
+        }
+
+        if (_animator != null)
+        {
+            _animator.SetBool("CanWalk", true);
         }
     }
 
@@ -136,7 +157,6 @@ public class RapcaLogic : ICharacterLogic
         // 味方全員に攻撃力アップのバフを付与
         ApplyPowerBuffToAllPlayers();
     }
-
 
     // 味方全員に攻撃力アップ・行動速度アップのバフを付与する
     private void ApplyPowerBuffToAllPlayers()
@@ -196,7 +216,6 @@ public class RapcaLogic : ICharacterLogic
             Debug.Log($"【ラピカ支援】攻撃力アップ！ +{attackBonus} / 20秒");
         }
     }
-
 
     public void Move(NetworkCharacterController ncc, Vector3 inputVector)
     {
