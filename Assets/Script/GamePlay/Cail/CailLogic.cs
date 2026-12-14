@@ -84,7 +84,7 @@ public class CailLogic : ICharacterLogic
             case 3:
                 Debug.Log("【通常攻撃 3段目フィニッシュ！】");
                 if (normalAttackHitbox != null) normalAttackHitbox.TriggerHitbox(150, 0.3f, 0.3f);
-                nextAttackTime = Time.time + 0.5f; // 3段目終わりの長めの硬直（これで3連撃でしっかり止まる）
+                nextAttackTime = Time.time + 0.5f; // 3段目終わりの長めの硬直
                 comboStep = 0;
                 break;
         }
