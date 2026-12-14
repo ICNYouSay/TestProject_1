@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4cb04c322f480d24798770598e7c760e, type: 3}
   m_Name: Generate9
   m_EditorClassIdentifier: Assembly-CSharp::AbilityData
-  abilityIcon: {fileID: 21300000, guid: da0be3ca85810c942ab6ade9de8a6bed, type: 3}
+  abilityIcon: {fileID: 21300000, guid: 94a0a213e5dc56749ad7574da1cb011d, type: 3}
   abilityName: "\u30B8\u30A7\u30CD\u30EC\u30A4\u30C8\u30FB\u30CA\u30A4\u30F3"
   hp: 200
   atk: 32000
