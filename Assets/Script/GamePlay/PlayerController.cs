@@ -1,8 +1,6 @@
-
 using Fusion;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using System.Collections;
 
 [RequireComponent(typeof(CharacterController))]
 public class PlayerController : NetworkBehaviour
@@ -29,9 +27,11 @@ public class PlayerController : NetworkBehaviour
     private Gamepad gamepad;
 
     // 行動速度バフ用変数
-    private Coroutine actionSpeedCoroutine; // 行動速度バフの時間管理
-    private float originalMoveSpeed;         // 元の移動速度
-    private float originalAnimatorSpeed = 1.0f; // 元のアニメーション速度
+    private float originalMoveSpeed;             // 元の移動速度
+    private float originalAnimatorSpeed = 1.0f;  // 元のアニメーション速度
+
+    // 攻撃判定の速度バフ用変数
+    private SkillHitbox[] skillHitboxes; // プレイヤーの攻撃判定を管理
 
     void Start()
     {
@@ -53,6 +53,9 @@ public class PlayerController : NetworkBehaviour
         // 元の速度を保存
         originalMoveSpeed = moveSpeed;
         originalAnimatorSpeed = anim != null ? anim.speed : 1.0f;
+
+        // 攻撃判定を取得
+        skillHitboxes = GetComponentsInChildren<SkillHitbox>(true);
 
         // キャラIDに応じてロジッククラスを生成してセットする
         switch (playerSetup.SelectedCharacterID)
@@ -76,15 +79,9 @@ public class PlayerController : NetworkBehaviour
         }
     }
 
-    // 行動速度バフ処理
-    public void ApplyActionSpeedBuff(float duration, float multiplier)
+    // ネットワーク同期された行動速度倍率を反映
+    public void SetActionSpeedMultiplier(float multiplier)
     {
-        // すでにバフ中なら、前の時間処理を停止
-        if (actionSpeedCoroutine != null)
-        {
-            StopCoroutine(actionSpeedCoroutine);
-        }
-
         // 移動速度を変更
         moveSpeed = originalMoveSpeed * multiplier;
 
@@ -94,28 +91,19 @@ public class PlayerController : NetworkBehaviour
             anim.speed = originalAnimatorSpeed * multiplier;
         }
 
-        Debug.Log("【行動速度バフ】速度アップ！ " + multiplier + "倍 / " + duration + "秒");
-
-        // 効果時間の管理を開始
-        actionSpeedCoroutine = StartCoroutine(ActionSpeedBuffCoroutine(duration));
-    }
-
-    // 行動速度アップバフの効果時間管理
-    private IEnumerator ActionSpeedBuffCoroutine(float duration)
-    {
-        yield return new WaitForSeconds(duration);
-
-        // 元の速度に戻す
-        moveSpeed = originalMoveSpeed;
-
-        if (anim != null)
+        // 攻撃判定の時間も行動速度に合わせる
+        if (skillHitboxes != null)
         {
-            anim.speed = originalAnimatorSpeed;
+            foreach (SkillHitbox hitbox in skillHitboxes)
+            {
+                if (hitbox != null)
+                {
+                    hitbox.SetActionSpeedMultiplier(multiplier);
+                }
+            }
         }
 
-        actionSpeedCoroutine = null;
-
-        Debug.Log("【行動速度バフ】効果終了");
+        Debug.Log("【行動速度バフ】速度変更！ " + multiplier + "倍");
     }
 
     private void Update()
@@ -148,17 +136,16 @@ public class PlayerController : NetworkBehaviour
             {
                 uniqueSkillBInput = true;
             }
+
             if (Input.GetMouseButtonDown(0))
             {
                 normalAttackInput = true;
             }
         }
-
     }
 
     public void PlayerWalk()
     {
-
         float moveX = 0.0f;
         float moveZ = 0.0f;
         Vector2 stickInput = Vector2.zero;
@@ -173,7 +160,6 @@ public class PlayerController : NetworkBehaviour
         {
             // 左スティックの入力値を取得
             stickInput = gamepad.leftStick.ReadValue();
-
         }
 
         // カメラ基準の方向計算
@@ -183,6 +169,7 @@ public class PlayerController : NetworkBehaviour
         cameraRight.y = 0;
 
         Vector3 inputDir = Vector3.zero;
+
         if (gamepad == null)
         {
             inputDir = (cameraForward.normalized * moveZ + cameraRight.normalized * moveX).normalized;
@@ -191,6 +178,7 @@ public class PlayerController : NetworkBehaviour
         {
             inputDir = (cameraForward.normalized * stickInput.y + cameraRight.normalized * stickInput.x).normalized;
         }
+
         Vector3 moveVelocity = Vector3.zero;
 
         if (inputDir.magnitude > 0.1f)
@@ -199,6 +187,7 @@ public class PlayerController : NetworkBehaviour
             Quaternion targetRotation = Quaternion.LookRotation(inputDir);
 
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, turnSpeed * Runner.DeltaTime);
+
             // 移動速度をセット
             moveVelocity = inputDir * moveSpeed;
 
@@ -212,46 +201,45 @@ public class PlayerController : NetworkBehaviour
         _currentLogic?.Move(_ncc, moveVelocity * Runner.DeltaTime);
     }
 
-
     public override void FixedUpdateNetwork()
     {
         // 入力権限がない場合は処理しない
         if (!Object.HasInputAuthority) return;
 
-
+        // 特殊スキルA
         if (uniqueSkillAInput)
         {
+            uniqueSkillAInput = false;
             _currentLogic?.UniqueSkillA(_ncc);
-            uniqueSkillAInput = false; // 入力フラグをリセット
         }
-
-        if (uniqueSkillBInput)
+        // 特殊スキルB
+        else if (uniqueSkillBInput)
         {
+            uniqueSkillBInput = false;
             _currentLogic?.UniqueSkillB(_ncc);
-            uniqueSkillBInput = false; // 入力フラグをリセット
         }
 
+        // 通常攻撃
         if (normalAttackInput)
         {
+            normalAttackInput = false;
             _currentLogic?.NormalAttack(_ncc);
-            normalAttackInput = false; // 入力フラグをリセット
         }
 
+        // 通常移動（AnimatorのCanWalkパラメータがある場合のみ制御）
         if (anim != null && anim.GetBool("CanWalk") == true)
         {
             PlayerWalk();
         }
         else if (anim == null)
         {
-            // Animatorがないキャラならそのまま歩かせる
             PlayerWalk();
         }
 
-        //もしY座標が一定値以下になったら、キャラクターをリスポーンさせる
+        // もしY座標が一定値以下になったら、キャラクターをリスポーンさせる
         if (transform.position.y <= -10)
         {
             transform.position = new Vector3(0, 5, 0);
         }
-
     }
 }

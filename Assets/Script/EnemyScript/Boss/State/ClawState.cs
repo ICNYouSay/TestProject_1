@@ -12,7 +12,10 @@ public class ClawState : EnemyState
             boss.ResetAttackTimer();
 
             // アニメーション
-            boss.PlayAnimation("Claw");
+            if (boss.IsPhase2)
+                boss.PlayAnimation("StandClaw");
+            else
+                boss.PlayAnimation("Claw");
 
             Debug.Log("ボスの爪攻撃！");
             boss.ClawAttack();

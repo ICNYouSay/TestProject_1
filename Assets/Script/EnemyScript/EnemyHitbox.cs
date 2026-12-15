@@ -1,4 +1,6 @@
-﻿using UnityEngine;
+﻿
+using UnityEngine;
+using System.Collections.Generic;
 
 public class EnemyHitbox : MonoBehaviour
 {
@@ -15,6 +17,9 @@ public class EnemyHitbox : MonoBehaviour
 
     private BoxCollider _col;
     private SphereCollider _sphereCol;
+
+    // 1回の攻撃でダメージを与えたプレイヤーを記録
+    private HashSet<PlayerStatus> hitPlayers = new HashSet<PlayerStatus>();
 
     void Awake()
     {
@@ -36,11 +41,14 @@ public class EnemyHitbox : MonoBehaviour
     public void TriggerAttack()
     {
         // どちらもなければ終了
-        if (_col == null && _sphereCol == null) return; 
+        if (_col == null && _sphereCol == null) return;
+
+        // 新しい攻撃なので、命中記録をリセット
+        hitPlayers.Clear();
 
         CancelInvoke();
         if (_col != null) _col.enabled = false;
-        if (_sphereCol != null) _sphereCol.enabled = false; 
+        if (_sphereCol != null) _sphereCol.enabled = false;
 
         Invoke(nameof(ActivateHitbox), startDelay);
         Invoke(nameof(DisableHitbox), startDelay + activeDuration);
@@ -50,14 +58,14 @@ public class EnemyHitbox : MonoBehaviour
     {
         // 判定ON
         if (_col != null) _col.enabled = true;
-        if (_sphereCol != null) _sphereCol.enabled = true; 
+        if (_sphereCol != null) _sphereCol.enabled = true;
     }
 
     public void DisableHitbox()
     {
         // 判定OFF
         if (_col != null) _col.enabled = false;
-        if (_sphereCol != null) _sphereCol.enabled = false; 
+        if (_sphereCol != null) _sphereCol.enabled = false;
     }
 
     private void OnDrawGizmos()
@@ -111,6 +119,12 @@ public class EnemyHitbox : MonoBehaviour
 
             if (player != null)
             {
+                // 同じ攻撃ですでに命中していたら処理しない
+                if (!hitPlayers.Add(player))
+                {
+                    return;
+                }
+
                 // 無敵状態ならダメージを与えずログだけ出す
                 if (player.isInvincible)
                 {
@@ -125,5 +139,4 @@ public class EnemyHitbox : MonoBehaviour
             }
         }
     }
-
 }

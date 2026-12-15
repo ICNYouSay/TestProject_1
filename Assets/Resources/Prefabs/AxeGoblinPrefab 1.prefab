@@ -372,7 +372,7 @@ MonoBehaviour:
   currentHP: 0
   baseDefence: 10
   baseAttack: 20
-  givePower: 5
+  givePower: 100
   experience: 50
   buffManager: {fileID: 0}
 --- !u!114 &2205953437067530626

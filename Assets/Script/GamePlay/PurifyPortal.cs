@@ -20,6 +20,10 @@ public class PortalSystem : MonoBehaviour
     [Header("フェード設定")]
     public float fadeTime = 0.5f;      // フェード時間
 
+    // ポータル浄化報酬
+    [Header("浄化報酬")]
+    [SerializeField] private float purificationPower = 1500f;
+
     private List<GameObject> activeEnemies = new List<GameObject>(); // 現在出現中の敵リスト
     private bool isPurified = false;   // 今浄化されている状態かどうかのフラグ
 
@@ -358,16 +362,19 @@ public class PortalSystem : MonoBehaviour
                 //-------------------------
                 // エフェクト生成
                 //-------------------------
-                EffekseerEmitter effect =
-                    Instantiate(
-                        PurificationPrefab,
-                        pos,
-                        transform.rotation);
+                if (PurificationPrefab != null)
+                {
+                    EffekseerEmitter effect =
+                        Instantiate(
+                            PurificationPrefab,
+                            pos,
+                            transform.rotation);
 
-                //-------------------------
-                // エフェクト再生
-                //-------------------------
-                effect.Play();
+                    //-------------------------
+                    // エフェクト再生
+                    //-------------------------
+                    effect.Play();
+                }
             }
 
             // 0～1に正規化
@@ -400,10 +407,66 @@ public class PortalSystem : MonoBehaviour
             purplePortalObj.SetActive(false);
         }
 
+        // フェード完了後に全プレイヤーへ浄化報酬
+        GivePurificationReward();
+
         //-------------------------
         // 一定時間後に元へ戻す
         //-------------------------
         Invoke(nameof(ResetPortal), respawnTime);
+    }
+
+    //=========================
+    // 浄化報酬を全プレイヤーに配布
+    //=========================
+    void GivePurificationReward()
+    {
+        // Master Client以外は報酬を配布しない
+        if (runner == null || !runner.IsRunning ||
+            !runner.IsSharedModeMasterClient)
+        {
+            return;
+        }
+
+        // 現在参加しているプレイヤーを取得
+        GameObject[] players =
+            GameObject.FindGameObjectsWithTag("Player");
+
+        int rewardCount = 0;
+
+        foreach (GameObject player in players)
+        {
+            if (player == null)
+            {
+                continue;
+            }
+
+            PlayerStatus playerStatus =
+                player.GetComponent<PlayerStatus>();
+
+            if (playerStatus == null)
+            {
+                Debug.LogWarning(
+                    $"【浄化報酬】{player.name} にPlayerStatusがありません。"
+                );
+                continue;
+            }
+
+            // 各プレイヤーにパワーを加算
+            playerStatus.AddPower(purificationPower);
+
+            rewardCount++;
+
+            Debug.Log(
+                $"【浄化報酬】{player.name} に " +
+                $"{purificationPower} パワーを付与しました。"
+            );
+        }
+
+        Debug.Log(
+            $"【ポータル浄化報酬】配布完了！ " +
+            $"{rewardCount}人に合計 {purificationPower} ポイントずつ付与しました。"
+        );
     }
 
     //=========================

@@ -1,15 +1,14 @@
-using UnityEngine;
 
-// ボス専用のステータス（置いたまま安全に動く版）
-public class BossStatus : MonoBehaviour
+using UnityEngine;
+using Fusion;
+
+// ボス専用のステータス
+[RequireComponent(typeof(NetworkObject))]
+public class BossStatus : NetworkBehaviour
 {
     [Header("最大HP")]
     [SerializeField]
-    private float maxHP = 5000;
-
-    [Header("現在HP")]
-    [SerializeField]
-    private float currentHP;
+    private float initialMaxHP = 500000;
 
     [Header("基礎防御力")]
     [SerializeField]
@@ -30,6 +29,18 @@ public class BossStatus : MonoBehaviour
     [Header("バフマネージャー")]
     [SerializeField]
     public BuffManager buffManager;
+
+    //=================================
+    // ネットワーク同期するHP
+    //=================================
+
+    // 最大HP
+    [Networked]
+    public float MaxHP { get; private set; }
+
+    // 現在HP
+    [Networked]
+    public float CurrentHP { get; private set; }
 
     public event System.Action<float> OnDamage;
 
@@ -57,40 +68,59 @@ public class BossStatus : MonoBehaviour
         }
     }
 
-    // 初期化（ゲームが始まった瞬間にHPを満タンにする）
-    private void Awake()
+    //=================================
+    // 初期化
+    //=================================
+
+    public override void Spawned()
     {
-        currentHP = maxHP;
-        Debug.Log($"【ボス初期化】HPを満タン（{maxHP}）に設定しました！");
+        // StateAuthority側だけでHPを初期化する
+        if (Object.HasStateAuthority)
+        {
+            MaxHP = initialMaxHP;
+            CurrentHP = MaxHP;
+
+            Debug.Log($"【ボス初期化】HPを満タン（{MaxHP}）に設定しました！");
+        }
     }
 
+    //=================================
     // ダメージ処理
+    //=================================
+
     public void TakeDamage(float damage)
     {
+        // StateAuthority以外ではHPを変更しない
+        if (!Object.HasStateAuthority) return;
+
         // バフ込み防御力を使用
         float finalDamage = Mathf.Max(0, damage - Defence);
 
-        currentHP -= finalDamage;
+        CurrentHP -= finalDamage;
 
-        if (currentHP < 0)
+        if (CurrentHP < 0)
         {
-            currentHP = 0;
+            CurrentHP = 0;
         }
 
-        Debug.Log($"【ボス被弾】{finalDamage} ダメージを受けた！ 残りHP: {currentHP}");
+        Debug.Log($"【ボス被弾】{finalDamage} ダメージを受けた！ 残りHP: {CurrentHP}");
 
         OnDamage?.Invoke(finalDamage);
     }
 
+    //=================================
     // 死亡判定
+    //=================================
+
     public bool IsDead()
     {
-        return currentHP <= 0;
+        return CurrentHP <= 0;
     }
 
-    // 他のプログラムから値を見るための窓口
-    public float CurrentHP => currentHP;
-    public float MaxHP => maxHP;
+    //=================================
+    // その他のステータス取得
+    //=================================
+
     public float GivePower => givePower;
     public float Experience => experience;
 }

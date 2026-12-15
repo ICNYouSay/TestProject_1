@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cb04c322f480d24798770598e7c760e, type: 3}
+  m_Name: UltimaArc
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityData
+  abilityIcon: {fileID: 21300000, guid: 570defca6d9f1784a93d780b419e92be, type: 3}
+  abilityName: "\u300A\u7A76\u6975\u932C\u6210\u9B54\u300B\u30A2\u30EB\u30C6\u30DE\u30FB\u30A2\u30FC\u30AF"
+  hp: 200
+  atk: 32000
+  def: 2
+  description: "\u300C\u5927\u5730\u306B\u63FA\u8569\u3046\u9B54\u3088\u3001\u6211\u306B\u529B\u3092\u8CB8\u305B\u3002\u9B54\u5C0E\u306E\u6DF1\u6DF5\u306B\u9B42\u6367\u3052\u3001\u6211\u306F\u554F\u3046\u3001\u305D\u306E\u795E\u9AC4\u3002\u5F7C\u306E\u5922\u3092\u8B33\u3048\u2015\u300A\u7A76\u6975\u932C\u6210\u9B54\u300B\u30A2\u30EB\u30C6\u30DE\u30FB\u30A2\u30FC\u30AF\u300D"
+  CT: 120
+  abilityType: 2
+  range: 2.1474836e+9
