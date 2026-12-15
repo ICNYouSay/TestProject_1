@@ -37,10 +37,6 @@ public class PlayerStatusUI : MonoBehaviour
         {
             hpText.text =
                 $"{Mathf.CeilToInt(currentHP)}/{Mathf.CeilToInt(maxHP)}";
-
-            Debug.Log(
-                $"【HP UI確認】現在HP={currentHP} / 最大HP={maxHP} / 表示={hpText.text}"
-            );
         }
 
         // HPバーの長さを更新
