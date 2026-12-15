@@ -4356,6 +4356,7 @@ MonoBehaviour:
   NestedObjects: []
   NetworkedBehaviours:
   - {fileID: 1874011464}
+  - {fileID: 1874011467}
   - {fileID: 1874011468}
   - {fileID: 1926741558}
   ForceRemoteRenderTimeframe: 0
@@ -4385,13 +4386,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d780efe2bf95e1479369d47632b9701, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossStatus
-  maxHP: 500000
-  currentHP: 0
+  initialMaxHP: 500000
   baseDefence: 20
   baseAttack: 50
   givePower: 5
   experience: 50
   buffManager: {fileID: 0}
+  _MaxHP: 0
+  _CurrentHP: 0
 --- !u!114 &1874011468
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4517,7 +4519,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7fdbe233ab5bb84418ccaa3637eb8de0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyStatus
-  maxHP: 10000
+  maxHP: 500000
   currentHP: 0
   baseDefence: 20
   baseAttack: 50
