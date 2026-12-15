@@ -12,7 +12,6 @@ public class BossTransition : IEnemyTransition
         // 死亡状態ならどんな状態からでも一瞬でBossDyingStateへ移行する
         if (boss.IsDead())
         {
-            Debug.Log("[BossTransition] ボス死亡。死亡ステートへ移行します。");
             return boss.BossDyingState;
         }
 

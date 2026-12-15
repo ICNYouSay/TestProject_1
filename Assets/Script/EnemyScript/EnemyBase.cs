@@ -1,7 +1,9 @@
+
 using NanoSockets;
 using Unity.IO.LowLevel.Unsafe;
 using UnityEngine;
 using UnityEngine.UI;
+using Fusion;
 
 //敵キャラクターの基本的な機能を提供する抽象クラス
 public abstract class EnemyBase : MonoBehaviour
@@ -35,10 +37,15 @@ public abstract class EnemyBase : MonoBehaviour
 
     // ステータスを取得するプロパティ
     public EnemyStatus EnemyStatus => enemyStatus;
+
     // HPバーのGameObjectを保持する変数
-    public GameObject HPBar; 
-    // HPバーのImageコンポーネントを持つ2Dオブジェクトを保持する変数 
+    public GameObject HPBar;
+
+    // HPバーのImageコンポーネントを持つ2Dオブジェクトを保持する変数
     public Image HPBar_Fill;
+
+    // 報酬・死亡処理の二重実行防止
+    private bool rewardProcessed = false;
 
     // 初期化
     protected virtual void Awake()
@@ -88,7 +95,6 @@ public abstract class EnemyBase : MonoBehaviour
     }
 
     // FixedUpdate
-
     protected virtual void FixedUpdate()
     {
         stateMachine.FixedUpdate(this);
@@ -100,29 +106,86 @@ public abstract class EnemyBase : MonoBehaviour
         stateMachine.ChangeState(this, nextState);
     }
 
-
-
     //体力の減少処理
     public virtual void TakeDamage(int damage)
     {
+        // ネットワークオブジェクトのStateAuthorityだけが処理
+        NetworkObject netObj = GetComponentInParent<NetworkObject>();
+
+        if (netObj != null && !netObj.HasStateAuthority)
+        {
+            return;
+        }
+
+        ApplyDamage(damage, null);
+    }
+
+    // 攻撃者情報付きの体力減少処理
+    public virtual void TakeDamage(int damage, PlayerStatus attackerStatus)
+    {
+        // ネットワークオブジェクトのStateAuthorityだけが処理
+        NetworkObject netObj = GetComponentInParent<NetworkObject>();
+
+        if (netObj == null || !netObj.HasStateAuthority)
+        {
+            return;
+        }
+
+        ApplyDamage(damage, attackerStatus);
+    }
+
+    // 実際のダメージ・死亡処理
+    private void ApplyDamage(int damage, PlayerStatus attackerStatus)
+    {
+        // すでに死亡処理済みなら何もしない
+        if (rewardProcessed || enemyStatus == null || enemyStatus.IsDead())
+        {
+            return;
+        }
+
         enemyStatus.TakeDamage(damage);
 
         if (HPBar != null)
         {
             HPBar.SetActive(true);
-            HPBar_Fill.fillAmount = (float)enemyStatus.CurrentHP / enemyStatus.MaxHP;
+
+            if (HPBar_Fill != null)
+            {
+                HPBar_Fill.fillAmount =
+                    (float)enemyStatus.CurrentHP / enemyStatus.MaxHP;
+            }
         }
 
         // HPが0以下になったら
         if (enemyStatus.IsDead())
         {
+            // 報酬・死亡処理の二重実行防止
+            rewardProcessed = true;
+
+            // 攻撃者にパワーを付与
+            if (attackerStatus != null)
+            {
+                attackerStatus.AddPower(enemyStatus.GivePower);
+
+                Debug.Log(
+                    $"【敵撃破報酬】{attackerStatus.gameObject.name} に " +
+                    $"{enemyStatus.GivePower} パワーを付与しました。"
+                );
+            }
+            else
+            {
+                Debug.LogWarning(
+                    $"【敵撃破報酬】攻撃者のPlayerStatusが取得できませんでした。敵：{gameObject.name}"
+                );
+            }
+
             ChangeState(dyingState);
 
             // ボスの場合は消滅処理を自分で管理させるためにスキップする
             if (this is BossEnemy)
             {
                 Debug.Log("ボス死亡ステートへ移行。消滅はボス側で行います。");
-                return; 
+                return;
             }
 
             // 雑魚敵はここから下の即消滅処理を行う
@@ -132,7 +195,8 @@ public abstract class EnemyBase : MonoBehaviour
             Renderer[] renderers = GetComponentsInChildren<Renderer>();
             foreach (var ren in renderers) ren.enabled = false;
 
-            var netObj = GetComponentInParent<Fusion.NetworkObject>();
+            var netObj = GetComponentInParent<NetworkObject>();
+
             if (netObj != null && netObj.Runner != null)
             {
                 netObj.Runner.Despawn(netObj);
@@ -141,6 +205,7 @@ public abstract class EnemyBase : MonoBehaviour
             {
                 Destroy(this.gameObject);
             }
+
             Debug.Log($"【完全消滅】{gameObject.name} を消去しました！");
         }
     }
@@ -148,7 +213,7 @@ public abstract class EnemyBase : MonoBehaviour
     //体力が0かどうかを判定する関数
     public virtual bool IsDead()
     {
-        if(enemyStatus == null)
+        if (enemyStatus == null)
         {
             Debug.LogWarning("EnemyStatusがアタッチされていません。");
             return false;
@@ -160,11 +225,10 @@ public abstract class EnemyBase : MonoBehaviour
     //死亡処理
     public virtual void Die()
     {
-       
+
     }
 
-
-    //移動    
+    //移動
     public virtual void StopMove()
     {
         //移動停止の処理
@@ -178,10 +242,9 @@ public abstract class EnemyBase : MonoBehaviour
     {
     }
 
-    //攻撃  
+    //攻撃
     public virtual void Attack()
     {
-
     }
 
     //攻撃終了したか
@@ -189,21 +252,22 @@ public abstract class EnemyBase : MonoBehaviour
     {
         return true;
     }
+
     //====================================
 
     //=====================================
-    //アニメーション    
+    //アニメーション
     //=====================================
+
     //Idleアニメーション
     public virtual void PlayIdleAnimation()
     {
-
     }
 
     //Attackアニメーション
     public virtual void PlayAttackAnimation()
     {
-
     }
+
     //=====================================
 }
