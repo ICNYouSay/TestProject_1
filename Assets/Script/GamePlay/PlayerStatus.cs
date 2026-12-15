@@ -76,19 +76,6 @@ public class PlayerStatus : NetworkBehaviour
     //パワーの最大値
     private const float MaxPower = 10000f;
 
-    [Header("特殊技パワーリセット設定")]
-    [SerializeField]
-    [Min(0.1f)]
-    private float powerResetDelay = 10.0f;
-
-    //特殊技の発動中に保留する数
-    [Networked]
-    private int PendingUniqueSkillCount { get; set; }
-
-    //最後に特殊技がボスへ命中してからのタイマー
-    [Networked]
-    private TickTimer PowerResetTimer { get; set; }
-
     //--------------------
     // パワーを加算する処理
     //--------------------
@@ -128,131 +115,7 @@ public class PlayerStatus : NetworkBehaviour
 
         Power = Mathf.Clamp(amount, 0f, MaxPower);
 
-        if (Power <= 0)
-        {
-            PowerResetTimer = TickTimer.None;
-        }
-
         Debug.Log($"【パワー設定】{gameObject.name} 現在のパワー：{Power}");
-    }
-
-    //========================
-    // 特殊技の発動開始通知
-    //========================
-    public void BeginUniqueSkill()
-    {
-        if (Object == null) return;
-
-        if (Object.HasStateAuthority)
-        {
-            ApplyBeginUniqueSkill();
-        }
-        else
-        {
-            RPC_BeginUniqueSkill();
-        }
-    }
-
-    [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    private void RPC_BeginUniqueSkill()
-    {
-        ApplyBeginUniqueSkill();
-    }
-
-    private void ApplyBeginUniqueSkill()
-    {
-        PendingUniqueSkillCount++;
-
-        Debug.Log($"【特殊技開始】{gameObject.name} 保留数：{PendingUniqueSkillCount}");
-    }
-
-    //========================
-    // 特殊技の終了通知
-    //========================
-    public void EndUniqueSkill()
-    {
-        if (Object == null) return;
-
-        if (Object.HasStateAuthority)
-        {
-            ApplyEndUniqueSkill();
-        }
-        else
-        {
-            RPC_EndUniqueSkill();
-        }
-    }
-
-    [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    private void RPC_EndUniqueSkill()
-    {
-        ApplyEndUniqueSkill();
-    }
-
-    private void ApplyEndUniqueSkill()
-    {
-        PendingUniqueSkillCount = Mathf.Max(0, PendingUniqueSkillCount - 1);
-
-        Debug.Log($"【特殊技終了】{gameObject.name} 保留数：{PendingUniqueSkillCount}");
-    }
-
-    //========================
-    // 特殊技がボスに命中した通知
-    //========================
-    public void NotifyUniqueSkillHit()
-    {
-        if (Object == null) return;
-
-        if (Object.HasStateAuthority)
-        {
-            ApplyUniqueSkillHit();
-        }
-        else
-        {
-            RPC_NotifyUniqueSkillHit();
-        }
-    }
-
-    [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    private void RPC_NotifyUniqueSkillHit()
-    {
-        ApplyUniqueSkillHit();
-    }
-
-    private void ApplyUniqueSkillHit()
-    {
-        if (Power <= 0) return;
-
-        // 命中するたびにタイマーを最初からやり直す
-        PowerResetTimer = TickTimer.CreateFromSeconds(
-            Runner,
-            powerResetDelay
-        );
-
-        Debug.Log($"【特殊技命中】{gameObject.name} パワーリセットまで {powerResetDelay} 秒");
-    }
-
-    //========================
-    // パワーリセットのネットワーク更新
-    //========================
-    public override void FixedUpdateNetwork()
-    {
-        if (!Object.HasStateAuthority) return;
-
-        if (Power <= 0) return;
-
-        // 特殊技が発動中ならリセットを保留する
-        if (PendingUniqueSkillCount > 0) return;
-
-        // タイマーが終了していなければ何もしない
-        if (!PowerResetTimer.Expired(Runner)) return;
-
-        // パワーを0にする
-        Power = 0;
-
-        PowerResetTimer = TickTimer.None;
-
-        Debug.Log($"【パワーリセット】{gameObject.name} のパワーが0になりました！");
     }
 
     //========================
@@ -284,9 +147,7 @@ public class PlayerStatus : NetworkBehaviour
             baseAttack = abi_atk * data.atk;
             baseDefence = abi_def * data.def;
 
-            Power = 0;
-            PendingUniqueSkillCount = 0;
-            PowerResetTimer = TickTimer.None;
+            Power = 1000;
         }
 
         Debug.Log(data.name + "の最大体力は" + maxHP);
@@ -310,9 +171,7 @@ public class PlayerStatus : NetworkBehaviour
             baseAttack = data.atk;
             baseDefence = data.def;
 
-            Power = 0;
-            PendingUniqueSkillCount = 0;
-            PowerResetTimer = TickTimer.None;
+            Power = 1000;
         }
 
         Debug.Log(data.characterName + "の最大体力は" + maxHP);

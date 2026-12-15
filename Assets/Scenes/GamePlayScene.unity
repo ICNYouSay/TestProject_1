@@ -4264,6 +4264,7 @@ MonoBehaviour:
   shotPoint: {fileID: 1591263683}
   breathDelay: 1.2
   rushHitbox: {fileID: 210849777}
+  basePower: 1000
   isPhase2: 0
   currentTarget: {fileID: 0}
   isDefeated: 0
@@ -4384,7 +4385,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d780efe2bf95e1479369d47632b9701, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossStatus
-  maxHP: 5000
+  maxHP: 500000
   currentHP: 0
   baseDefence: 20
   baseAttack: 50

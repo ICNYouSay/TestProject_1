@@ -31,9 +31,6 @@ public class SkillHitbox : MonoBehaviour
     // 今回の攻撃がスキルかどうか
     private bool isSkillAttack = false;
 
-    // 特殊技の保留を開始しているか
-    private bool isUniqueSkillPending = false;
-
     // 行動速度バフ用の倍率
     private float actionSpeedMultiplier = 1.0f;
 
@@ -85,16 +82,7 @@ public class SkillHitbox : MonoBehaviour
         CancelInvoke();
         _col.enabled = false;
 
-        // 前の特殊技の保留が残っていれば解除
-        EndUniqueSkillPending();
-
         isSkillAttack = skillAttack;
-
-        // 特殊技なら発動開始を通知
-        if (isSkillAttack)
-        {
-            BeginUniqueSkillPending();
-        }
 
         hitEnemies.Clear();
 
@@ -119,14 +107,9 @@ public class SkillHitbox : MonoBehaviour
         StopStraGenerateNine();
         CancelInvoke();
 
-        EndUniqueSkillPending();
-
         _col.enabled = false;
 
         isSkillAttack = true;
-
-        // 9連撃全体を特殊技として保留する
-        BeginUniqueSkillPending();
 
         hitEnemies.Clear();
 
@@ -188,9 +171,6 @@ public class SkillHitbox : MonoBehaviour
         _col.enabled = false;
         straGenerateNineCoroutine = null;
 
-        // 9連撃が終わったので保留解除
-        EndUniqueSkillPending();
-
         Debug.Log("【GenerateNine】9発終了！");
     }
 
@@ -201,50 +181,7 @@ public class SkillHitbox : MonoBehaviour
         {
             StopCoroutine(straGenerateNineCoroutine);
             straGenerateNineCoroutine = null;
-
-            EndUniqueSkillPending();
         }
-    }
-
-    // 特殊技の発動開始をPlayerStatusに通知
-    private void BeginUniqueSkillPending()
-    {
-        if (isUniqueSkillPending) return;
-
-        PlayerStatus status = GetAttackerStatus();
-
-        if (status == null) return;
-
-        status.BeginUniqueSkill();
-        isUniqueSkillPending = true;
-    }
-
-    // 特殊技の終了をPlayerStatusに通知
-    private void EndUniqueSkillPending()
-    {
-        if (!isUniqueSkillPending) return;
-
-        PlayerStatus status = GetAttackerStatus();
-
-        if (status != null)
-        {
-            status.EndUniqueSkill();
-        }
-
-        isUniqueSkillPending = false;
-    }
-
-    // 攻撃者のPlayerStatusを取得
-    private PlayerStatus GetAttackerStatus()
-    {
-        PlayerStatus status = transform.root.GetComponent<PlayerStatus>();
-
-        if (status == null)
-        {
-            status = transform.root.GetComponentInChildren<PlayerStatus>();
-        }
-
-        return status;
     }
 
     private void ActivateHitbox()
@@ -257,8 +194,6 @@ public class SkillHitbox : MonoBehaviour
     public void DisableHitbox()
     {
         if (_col != null) _col.enabled = false;
-
-        EndUniqueSkillPending();
     }
 
     private void OnDisable()
@@ -270,13 +205,6 @@ public class SkillHitbox : MonoBehaviour
             StopCoroutine(straGenerateNineCoroutine);
             straGenerateNineCoroutine = null;
         }
-
-        EndUniqueSkillPending();
-    }
-
-    private void OnDestroy()
-    {
-        EndUniqueSkillPending();
     }
 
     private void OnDrawGizmosSelected()
@@ -317,7 +245,12 @@ public class SkillHitbox : MonoBehaviour
             hitEffect.Play();
         }
 
-        PlayerStatus attackerStatus = GetAttackerStatus();
+        PlayerStatus attackerStatus = transform.root.GetComponent<PlayerStatus>();
+
+        if (attackerStatus == null)
+        {
+            attackerStatus = transform.root.GetComponentInChildren<PlayerStatus>();
+        }
 
         // ボスに命中した場合
         if (enemy is BossEnemy boss)

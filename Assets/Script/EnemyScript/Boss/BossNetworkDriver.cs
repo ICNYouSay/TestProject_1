@@ -130,11 +130,5 @@ public class BossNetworkDriver : NetworkBehaviour
 
         if (!damageAccepted)
             return;
-
-        // 特殊技がボスに実際に命中した場合だけタイマーを更新
-        if (isSkillAttack)
-        {
-            attackerStatus.NotifyUniqueSkillHit();
-        }
     }
 }

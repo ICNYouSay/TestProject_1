@@ -19,6 +19,9 @@ public class BossEnemy : EnemyBase
     [SerializeField] private float breathDelay;
     [SerializeField] private EnemyHitbox rushHitbox;
 
+    [Header("攻撃倍率設定")]
+    [SerializeField] private float basePower = 1000f;
+
     [Header("形態変化の設定")]
     [SerializeField] private bool isPhase2 = false;
 
@@ -283,8 +286,22 @@ public class BossEnemy : EnemyBase
             return false;
         }
 
-        // 通常のダメージ処理を呼ぶ
-        bossStatus.TakeDamage(damage);
+        // パワー1000を基準に攻撃倍率を計算
+        float powerMultiplier = attacker.Power / basePower;
+
+        // 基礎ダメージにパワー倍率を適用
+        int finalDamage = Mathf.RoundToInt(damage * powerMultiplier);
+
+        Debug.Log(
+            $"【パワー倍率】{attacker.Power} / {basePower} = {powerMultiplier:F2}倍"
+        );
+
+        Debug.Log(
+            $"【最終ダメージ】基礎ダメージ：{damage} → 適用後：{finalDamage}"
+        );
+
+        // ボスにダメージを与える
+        bossStatus.TakeDamage(finalDamage);
 
         // HPが0になったら死亡ステートへ
         if (bossStatus.IsDead())
