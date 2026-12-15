@@ -33,6 +33,8 @@ public class PlayerController : NetworkBehaviour
     // 攻撃判定の速度バフ用変数
     private SkillHitbox[] skillHitboxes; // プレイヤーの攻撃判定を管理
 
+    private bool AbilityMenuOpen = false; // アビリティメニューが開いているかどうかのフラグ
+
     void Start()
     {
     }
@@ -113,6 +115,15 @@ public class PlayerController : NetworkBehaviour
 
         if (gamepad != null)
         {
+            if (gamepad.leftShoulder.wasPressedThisFrame)
+            {
+                AbilityMenuOpen = true;
+            }
+            else if (gamepad.leftShoulder.wasReleasedThisFrame)
+            {
+                AbilityMenuOpen = false;
+            }
+
             if (gamepad.buttonSouth.wasPressedThisFrame)
             {
                 uniqueSkillAInput = true;
