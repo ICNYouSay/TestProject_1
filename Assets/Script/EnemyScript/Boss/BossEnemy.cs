@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.Playables;
 using Fusion;
@@ -6,49 +7,49 @@ using Fusion;
 public class BossEnemy : EnemyBase
 {
     [Header("ボスの設定")]
-    [SerializeField] private float moveSpeed;                     // ボスの移動速度
-    [SerializeField] private float attackRange;                   // 攻撃が届く距離
-    [SerializeField] private EnemyHitbox biteHitbox;              // かみつき攻撃の当たり判定
-    [SerializeField] private EnemyHitbox clawHitbox;              // クロー攻撃の当たり判定
-    [SerializeField] private EnemyHitbox tailHitbox;              // しっぽ攻撃の当たり判定
-    [SerializeField] private GameObject fireballPrefab;           // ブレスの弾のプレハブ
-    [SerializeField] private Transform  fireballPoint;            // ブレスの発射位置
-    [SerializeField] private GameObject shotPrefab;               // Shotの弾のプレハブ
-    [SerializeField] private Transform shotPoint;                 // Shotの発射位置
-    [SerializeField] private float breathDelay;                   // 溜めモーションの待ち時間（秒）
-    [SerializeField] private EnemyHitbox rushHitbox;              // 突進の当たり判定
+    [SerializeField] private float moveSpeed;
+    [SerializeField] private float attackRange;
+    [SerializeField] private EnemyHitbox biteHitbox;
+    [SerializeField] private EnemyHitbox clawHitbox;
+    [SerializeField] private EnemyHitbox tailHitbox;
+    [SerializeField] private GameObject fireballPrefab;
+    [SerializeField] private Transform fireballPoint;
+    [SerializeField] private GameObject shotPrefab;
+    [SerializeField] private Transform shotPoint;
+    [SerializeField] private float breathDelay;
+    [SerializeField] private EnemyHitbox rushHitbox;
 
     [Header("形態変化の設定")]
-    [SerializeField] private bool isPhase2 = false;               // 第2形態の判定
-    
-    private Animator anim;                                        // アニメーション
-    private CharacterController charController;                   // CharacterController用
-    private NetworkCharacterController networkController;         // Fusionのネットワーク移動を管理するコンポーネント
+    [SerializeField] private bool isPhase2 = false;
 
-    // ネットワーク更新中かどうか
+    private Animator anim;
+    private CharacterController charController;
+    private NetworkCharacterController networkController;
+
     private bool isNetworkTick = false;
 
-    private BiteState biteState;                                  // かみつき攻撃のステート
-    private ClawState clawState;                                  // クロー攻撃のステート
-    private TailState tailstate;                                  // しっぽ攻撃のステート
-    private BreathState breathState;                              // ブレス攻撃のステート
-    private RushState rushState;                                  // 突進攻撃のステート
-    private Phase2TransitionState phase2TransitionState;          // 第2形態のステート
-    private ShotState shotState;                                  // Shot攻撃のステート
-    private BossDyingState bossDyingState;                        // ボス死亡時のステート
+    private BiteState biteState;
+    private ClawState clawState;
+    private TailState tailstate;
+    private BreathState breathState;
+    private RushState rushState;
+    private Phase2TransitionState phase2TransitionState;
+    private ShotState shotState;
+    private BossDyingState bossDyingState;
 
     [Header("ターゲット設定")]
-    [SerializeField] private Transform currentTarget;             // 今狙っているターゲット
+    [SerializeField] private Transform currentTarget;
 
-    private float attackTimer;                                    // 攻撃の硬直用タイマー   
-    private float invincibilityTimer = 0.0f;                      // ヒットストップ後の無敵時間
+    private float attackTimer;
+    private float invincibilityTimer = 0.0f;
 
-    private BossStatus bossStatus;                                // ステータス
+    private BossStatus bossStatus;
 
     [Header("ボスの状態フラグ")]
-    public bool isDefeated = false; 　　　　　　　　　　　　　　　// ボス撃破フラグ
-    public bool isInvincible = false;                             // 無敵かどうか
-    private bool isStandPoseInvincible = false;                   // StandPose専用の無敵フラグ
+    public bool isDefeated = false;
+    public bool isInvincible = false;
+    private bool isStandPoseInvincible = false;
+
     public BiteState BiteState => biteState;
     public ClawState ClawState => clawState;
     public TailState TailState => tailstate;
@@ -63,28 +64,22 @@ public class BossEnemy : EnemyBase
 
     [Header("ボス撃破用のTimeLine")]
     [SerializeField]
-    public PlayableDirector BossDefeatedTimeLine;                 // ボス撃破時のTimeLineをInspectorで割り当てる
+    public PlayableDirector BossDefeatedTimeLine;
 
-    public float NetworkDeltaTime { get; private set; }           // Fusionのネットワーク更新時間
+    public float NetworkDeltaTime { get; private set; }
 
-    // 二重実行防止
     private bool isStarting = false;
-
 
     protected override void Awake()
     {
         base.Awake();
 
-        // ボス専用のTransitionをここに割り当てる
         transition = new BossTransition();
 
-        // プレハブ内のGomegajiusからAnimatorを探す
         anim = GetComponentInChildren<Animator>();
 
-        // CharacterControllerを取得する
         charController = GetComponent<CharacterController>();
 
-        // NetworkCharacterControllerを取得する
         networkController = GetComponent<NetworkCharacterController>();
 
         if (networkController == null)
@@ -93,14 +88,11 @@ public class BossEnemy : EnemyBase
         }
         else
         {
-            // ボスの移動速度をFusion側に設定
             networkController.maxSpeed = moveSpeed;
         }
 
-        // BossStatusを取得する
         bossStatus = GetComponent<BossStatus>();
 
-        // ステートの生成
         biteState = new BiteState();
         clawState = new ClawState();
         tailstate = new TailState();
@@ -117,11 +109,9 @@ public class BossEnemy : EnemyBase
         // EnemyBase.Update()は呼び出さない
         // ステートマシンの更新はNetworkTick()側で行う
 
-        // アニメーションの更新
         if (anim != null)
             anim.Update(Time.deltaTime);
 
-        // HPバーがある場合はカメラの方向を向かせる
         if (HPBar != null)
         {
             var mainCam = GameObject.FindGameObjectWithTag("MainCamera");
@@ -132,7 +122,6 @@ public class BossEnemy : EnemyBase
             }
         }
 
-        // 無敵タイマーのカウントダウン
         if (invincibilityTimer > 0)
         {
             invincibilityTimer -= Time.deltaTime;
@@ -146,7 +135,6 @@ public class BossEnemy : EnemyBase
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         if (player == null) return false;
 
-        // ボスの索敵範囲
         float dist = Vector3.Distance(transform.position, player.transform.position);
 
         return dist < 60.0f;
@@ -161,16 +149,12 @@ public class BossEnemy : EnemyBase
 
         try
         {
-            // Fusionの更新時間を保存
             NetworkDeltaTime = deltaTime;
 
-            // 攻撃タイマーを更新
             attackTimer += deltaTime;
 
-            // ターゲットを更新
             UpdateTarget();
 
-            // ステートマシンを更新
             stateMachine.Update(this);
         }
         finally
@@ -182,35 +166,27 @@ public class BossEnemy : EnemyBase
     // 追跡処理
     public override void Chase()
     {
-        // ターゲットが存在するか確認
         if (currentTarget == null)
             return;
 
-        // NetworkCharacterControllerが存在するか確認
         if (networkController == null)
         {
             Debug.LogError("[BossEnemy] NetworkCharacterControllerが見つかりません！");
             return;
         }
 
-        // プレイヤーとの距離を計算
         float dist = Vector3.Distance(transform.position, currentTarget.position);
 
-        // 攻撃範囲よりも遠い場合は追跡する
         if (dist > attackRange)
         {
-            // プレイヤーの方向を計算
             Vector3 direction = currentTarget.position - transform.position;
             direction.y = 0;
 
-            // 移動方向がある場合のみ移動
             if (direction.sqrMagnitude > 0.001f)
             {
-                // Fusionのネットワーク移動を実行
                 networkController.Move(direction);
             }
 
-            // 形態に応じて移動アニメーションを再生
             if (isPhase2)
                 PlayAnimation("StandMove");
             else
@@ -218,7 +194,6 @@ public class BossEnemy : EnemyBase
         }
         else
         {
-            // 攻撃範囲内に入ったら移動を止める
             StopMove();
         }
     }
@@ -226,98 +201,113 @@ public class BossEnemy : EnemyBase
     // ターゲットの処理
     public void UpdateTarget()
     {
-        // シーン内にあるPlayerタグがついたオブジェクトをすべて配列として取得する
         GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
 
-        // プレイヤーが1人も見つからなかったらこれ以上処理をしない
         if (players.Length == 0) return;
 
-        // 一番近いプレイヤーを入れるための変数
         Transform nearestPlayer = null;
-
-        // 最短距離を比較するための変数
         float shortestDistance = Mathf.Infinity;
-
-        // ボス自身の現在の位置を取得する
         Vector3 currentPosition = transform.position;
 
-        // 見つかったプレイヤー全員を一人ずつチェックしていく
         foreach (var player in players)
         {
-            // ボスと今チェックしているプレイヤーとの直線距離を計算する
-            float distanceToPlayer = Vector3.Distance(currentPosition, player.transform.position);
+            float distanceToPlayer =
+                Vector3.Distance(currentPosition, player.transform.position);
 
-            // もしこれまでに記録した最短距離よりも近かったら
             if (distanceToPlayer < shortestDistance)
             {
-                // 最短距離の記録を更新する
                 shortestDistance = distanceToPlayer;
-
-                // 一番近いプレイヤーとしてこの人を記憶する
                 nearestPlayer = player.transform;
             }
         }
 
-        // 最終的に一番近かったプレイヤーをボスが狙うターゲットとして設定する
         currentTarget = nearestPlayer;
     }
 
-
-
+    //========================
     // プレイヤーから通常攻撃を受けたときの処理
+    //========================
     public override void TakeDamage(int damage)
     {
-        ApplyDamage(damage, false);
+        // 攻撃者情報のないダメージは受け付けない
+        Debug.LogWarning("[BossEnemy] 攻撃者情報のないダメージ要求を拒否しました。");
     }
 
     // プレイヤーからスキル攻撃を受けたときの処理
     public void TakeSkillDamage(int damage)
     {
-        ApplyDamage(damage, true);
+        Debug.LogWarning("[BossEnemy] 攻撃者情報のないスキルダメージ要求を拒否しました。");
+    }
+
+    //========================
+    // 攻撃者情報付きのダメージ処理
+    //========================
+    public bool TakePlayerDamage(
+        int damage,
+        bool isSkill,
+        PlayerStatus attacker)
+    {
+        return ApplyDamage(damage, isSkill, attacker);
     }
 
     // ダメージ処理
-    private void ApplyDamage(int damage, bool isSkill)
+    private bool ApplyDamage(
+        int damage,
+        bool isSkill,
+        PlayerStatus attacker)
     {
+        // 攻撃者がいない場合は拒否
+        if (attacker == null)
+        {
+            Debug.LogWarning("[BossEnemy] 攻撃者が確認できないためダメージを拒否！");
+            return false;
+        }
+
+        // パワーが0ならダメージを与えられない
+        if (attacker.Power <= 0)
+        {
+            Debug.Log("【ボス攻撃無効】パワーが0のためダメージを拒否！");
+            return false;
+        }
+
         // 無敵状態ならダメージ処理を呼ばない
         if (isInvincible || isStandPoseInvincible)
         {
             Debug.Log("ボスは無敵だ！攻撃は効かない！");
-            return;
+            return false;
+        }
+
+        if (bossStatus == null)
+        {
+            Debug.LogError("[BossEnemy] BossStatusが見つかりません！");
+            return false;
         }
 
         // 通常のダメージ処理を呼ぶ
-        if (bossStatus != null)
-        {
-            bossStatus.TakeDamage(damage);
-        }
+        bossStatus.TakeDamage(damage);
 
         // HPが0になったら死亡ステートへ
-        if (bossStatus != null && bossStatus.IsDead())
+        if (bossStatus.IsDead())
         {
             ChangeState(bossDyingState);
-            return;
+            return true;
         }
-
 
         // スキル攻撃の場合のみ怯みアニメーション
         if (isSkill)
         {
-            // 第2形態なら立ち姿の怯みを再生
             if (isPhase2)
             {
                 PlayAnimation("StandKnock");
             }
-            // 第1形態なら通常の怯みを再生
             else
             {
                 PlayAnimation("Knock");
             }
         }
 
-
         // まだ第2形態ではなくHPが最大HPの半分以下になった時
-        if (!isPhase2 && bossStatus != null)
+        if (!isPhase2)
         {
             if (bossStatus.CurrentHP <= bossStatus.MaxHP / 2)
             {
@@ -325,6 +315,8 @@ public class BossEnemy : EnemyBase
                 ChangeState(phase2TransitionState);
             }
         }
+
+        return true;
     }
 
     // 第2形態に移行するときの処理
@@ -333,25 +325,18 @@ public class BossEnemy : EnemyBase
         isPhase2 = true;
         Debug.Log("ボスのHPが半分を切った！第2形態に突入！");
 
-        // ここで第2形態の強化を行う
-        moveSpeed += 3.0f; // 移動速度アップ
-
+        moveSpeed += 3.0f;
     }
 
     // 移動停止
     public override void StopMove()
     {
-        // EnemyBase側の停止処理
         base.StopMove();
 
-        // ネットワーク更新中の場合はFusion側の移動も停止
         if (isNetworkTick && networkController != null)
         {
             networkController.Move(Vector3.zero);
         }
-
-        // アニメーションを止める
-        //PlayAnimation("Stop");
 
         if (anim != null)
         {
@@ -374,6 +359,7 @@ public class BossEnemy : EnemyBase
             biteHitbox.TriggerAttack();
         }
     }
+
     // クロー攻撃の処理
     public void ClawAttack()
     {
@@ -383,6 +369,7 @@ public class BossEnemy : EnemyBase
             clawHitbox.TriggerAttack();
         }
     }
+
     // しっぽ攻撃の処理
     public void TailAttack()
     {
@@ -392,22 +379,19 @@ public class BossEnemy : EnemyBase
             tailHitbox.TriggerAttack();
         }
     }
+
     // ブレス攻撃の処理
     public void BreathAttack()
     {
         Debug.Log("ボスの「ブレス」予備動作スタート！");
-
-        // 溜め時間を待ってから弾を発射を開始
         StartCoroutine(ShootFireballAfterDelay(breathDelay));
     }
 
     // 溜めが終わった瞬間に弾を生み出す
     private System.Collections.IEnumerator ShootFireballAfterDelay(float delay)
     {
-        // 指定した溜め時間待つ
         yield return new WaitForSeconds(delay);
 
-        // 溜めが終わった瞬間に弾を生成
         if (fireballPrefab != null && fireballPoint != null)
         {
             Instantiate(fireballPrefab, fireballPoint.position, fireballPoint.rotation);
@@ -420,7 +404,6 @@ public class BossEnemy : EnemyBase
     {
         Debug.Log("ボスの「Shot」処理実行！");
 
-        // 発射位置から弾を生成
         if (shotPrefab != null && shotPoint != null)
         {
             Instantiate(shotPrefab, shotPoint.position, shotPoint.rotation);
@@ -432,7 +415,7 @@ public class BossEnemy : EnemyBase
         }
     }
 
-    // 突進攻撃の処理
+    // 突進の処理
     public void RushAttack()
     {
         Debug.Log("ボスの「突進」処理実行！");
@@ -448,13 +431,10 @@ public class BossEnemy : EnemyBase
         if (networkController == null)
             return;
 
-        // 突進中だけ最大速度を変更
         networkController.maxSpeed = speed;
 
-        // ボスの正面方向へ突進する
         Vector3 moveDir = transform.forward;
 
-        // Fusionのネットワーク移動を実行
         networkController.Move(moveDir);
     }
 
@@ -466,10 +446,10 @@ public class BossEnemy : EnemyBase
 
         networkController.maxSpeed = moveSpeed;
     }
+
     // 攻撃の終了処理
     public override bool IsAttackFinished()
     {
-        // NetworkTickで加算した時間を判定する
         if (attackTimer >= 4.0f)
         {
             return true;
@@ -483,10 +463,9 @@ public class BossEnemy : EnemyBase
     {
         if (anim != null)
         {
-            // もし今すでにそのアニメーションを再生中なら連打して巻き戻さない
             if (anim.GetCurrentAnimatorStateInfo(0).IsName(triggerName))
             {
-                return; // すでに再生中だから何もしない
+                return;
             }
 
             anim.SetTrigger(triggerName);
@@ -508,7 +487,6 @@ public class BossEnemy : EnemyBase
             Debug.LogError("【エラー】Timelineが割り当てられていません！");
         }
 
-        // 演出が終わったあとにボスを消す(12秒後)
         StartCoroutine(DestroyBossAfterDelay(12.0f));
     }
 
@@ -517,24 +495,22 @@ public class BossEnemy : EnemyBase
     {
         yield return new WaitForSeconds(delay);
 
-        // 撃破フラグをONにする
         isDefeated = true;
         Debug.Log("【ボス完全撃破】撃破フラグをONにしました！");
 
-        // GameLauncherを探してボスが倒されたことを直接通知する
         GameLauncher launcher = FindFirstObjectByType<GameLauncher>();
+
         if (launcher != null)
         {
             launcher.OnBossDefeated();
         }
         else
         {
-            // 万が一GameLauncherが見つからない場合の保険
             UnityEngine.SceneManagement.SceneManager.LoadScene("ResultScene");
         }
 
-        // その後ボスを消去
         var netObj = GetComponentInParent<Fusion.NetworkObject>();
+
         if (netObj != null && netObj.Runner != null)
         {
             netObj.Runner.Despawn(netObj);
@@ -566,5 +542,4 @@ public class BossEnemy : EnemyBase
 
         return bossStatus.IsDead();
     }
-
 }

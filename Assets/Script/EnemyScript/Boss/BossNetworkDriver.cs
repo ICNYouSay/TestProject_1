@@ -16,7 +16,6 @@ public class BossNetworkDriver : NetworkBehaviour
     // 初期化
     private void Awake()
     {
-        // 同じオブジェクトにあるBossEnemyを取得
         boss = GetComponent<BossEnemy>();
 
         if (boss == null)
@@ -32,25 +31,21 @@ public class BossNetworkDriver : NetworkBehaviour
     // Fusionのネットワーク更新
     public override void FixedUpdateNetwork()
     {
-        // FixedUpdateNetworkの実行確認
         if (!hasLoggedStart)
         {
             Debug.Log("[BossDriver] FixedUpdateNetwork実行！");
             hasLoggedStart = true;
         }
 
-        // StateAuthorityを持つプレイヤーだけがAIを実行する
         if (!Object.HasStateAuthority)
             return;
 
-        // StateAuthorityの確認
         if (!hasLoggedAuthority)
         {
             Debug.Log("[BossDriver] StateAuthority確認！");
             hasLoggedAuthority = true;
         }
 
-        // BossEnemyが取得できていなければ再取得
         if (boss == null)
         {
             boss = GetComponent<BossEnemy>();
@@ -59,7 +54,87 @@ public class BossNetworkDriver : NetworkBehaviour
                 return;
         }
 
-        // ボスのAIをネットワーク更新で実行
         boss.NetworkTick(Runner.DeltaTime);
+    }
+
+    //========================
+    // プレイヤーからの攻撃要求
+    //========================
+    public void RequestPlayerDamage(
+        int damage,
+        bool isSkillAttack,
+        NetworkObject attackerObject)
+    {
+        if (Object.HasStateAuthority)
+        {
+            ProcessPlayerDamage(damage, isSkillAttack, attackerObject);
+        }
+        else
+        {
+            RPC_RequestPlayerDamage(
+                damage,
+                isSkillAttack,
+                attackerObject
+            );
+        }
+    }
+
+    // StateAuthorityにダメージ処理を依頼
+    [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
+    private void RPC_RequestPlayerDamage(
+        int damage,
+        bool isSkillAttack,
+        NetworkObject attackerObject)
+    {
+        ProcessPlayerDamage(damage, isSkillAttack, attackerObject);
+    }
+
+    // 実際のダメージ処理
+    private void ProcessPlayerDamage(
+        int damage,
+        bool isSkillAttack,
+        NetworkObject attackerObject)
+    {
+        if (!Object.HasStateAuthority) return;
+
+        if (boss == null)
+        {
+            boss = GetComponent<BossEnemy>();
+        }
+
+        if (boss == null || attackerObject == null)
+            return;
+
+        PlayerStatus attackerStatus =
+            attackerObject.GetComponent<PlayerStatus>();
+
+        if (attackerStatus == null)
+        {
+            Debug.LogWarning("[BossDriver] 攻撃者のPlayerStatusがありません！");
+            return;
+        }
+
+        // パワーが0なら通常攻撃・特殊技ともに無効
+        if (attackerStatus.Power <= 0)
+        {
+            Debug.Log($"【ボス攻撃無効】{attackerObject.name} のパワーが0です！");
+            return;
+        }
+
+        // ボス側でダメージ処理を実行
+        bool damageAccepted = boss.TakePlayerDamage(
+            damage,
+            isSkillAttack,
+            attackerStatus
+        );
+
+        if (!damageAccepted)
+            return;
+
+        // 特殊技がボスに実際に命中した場合だけタイマーを更新
+        if (isSkillAttack)
+        {
+            attackerStatus.NotifyUniqueSkillHit();
+        }
     }
 }
