@@ -420,7 +420,7 @@ MonoBehaviour:
   currentHP: 0
   baseDefence: 10
   baseAttack: 20
-  givePower: 5
+  givePower: 100
   experience: 50
   buffManager: {fileID: 0}
 --- !u!114 &3252090283269493728
@@ -533,8 +533,13 @@ MonoBehaviour:
   attackRange: 3
   enemyHitbox: {fileID: 5090952250858328360}
   networkCC: {fileID: 8343190225383791660}
+  animator: {fileID: 0}
+  idleAnimationName: Idol
+  walkAnimationName: walk
+  attackTriggerName: Attack
   detectionRange: 8
   chaseLimit: 6
+  attackDuration: 0.67
 --- !u!1001 &8572644017183511391
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -1,10 +1,11 @@
+
 using Fusion;
 using UnityEngine;
 using UnityEngine.Rendering.VirtualTexturing;
-using System.Collections; 
+using System.Collections;
 
 //プレイヤーのステータスを管理するクラス
-public class PlayerStatus : MonoBehaviour
+public class PlayerStatus : NetworkBehaviour
 {
     [Header("キャラクターデータ")]
     [SerializeField]
@@ -19,7 +20,7 @@ public class PlayerStatus : MonoBehaviour
     private AbilityList abilityList;
 
     [Header("無敵フラグ")]
-    public bool isInvincible = false;  
+    public bool isInvincible = false;
     private Coroutine invincibleCoroutine; // プレイヤーが無敵かどうか
 
     //=================================
@@ -37,6 +38,7 @@ public class PlayerStatus : MonoBehaviour
     //攻撃力
     [Networked]
     public float baseAttack { get; private set; }
+
     public float Attack
     {
         get
@@ -56,6 +58,7 @@ public class PlayerStatus : MonoBehaviour
     // 防御力
     [Networked]
     public float baseDefence { get; private set; }
+
     public float Defence
     {
         get
@@ -64,7 +67,59 @@ public class PlayerStatus : MonoBehaviour
         }
     }
 
+    //========================
+    // パワー
+    //========================
 
+    //現在のパワー
+    [Networked]
+    public float Power { get; private set; }
+
+    //パワーの最大値
+    private const float MaxPower = 10000f;
+
+    //--------------------
+    // パワーを加算する処理
+    //--------------------
+    public void AddPower(float amount)
+    {
+        if (Object.HasStateAuthority)
+        {
+            ApplyPower(amount);
+        }
+        else
+        {
+            Rpc_AddPower(amount);
+        }
+    }
+
+    // StateAuthorityにパワー加算を依頼
+    [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
+    private void Rpc_AddPower(float amount)
+    {
+        ApplyPower(amount);
+    }
+
+    // 実際にパワーを加算
+    private void ApplyPower(float amount)
+    {
+        Power = Mathf.Clamp(Power + amount, 0f, MaxPower);
+
+        Debug.Log($"【パワー獲得】{gameObject.name} 現在のパワー：{Power}");
+    }
+
+    //--------------------
+    // パワーを設定する処理
+    //--------------------
+    public void SetPower(float amount)
+    {
+        // StateAuthority以外は変更できない
+        if (!Object.HasStateAuthority) return;
+
+        Power = Mathf.Clamp(amount, 0f, MaxPower);
+
+        Debug.Log($"【パワー設定】{gameObject.name} 現在のパワー：{Power}");
+    }
 
     //========================
     // キャラクターデータから初期化
@@ -88,12 +143,20 @@ public class PlayerStatus : MonoBehaviour
                 abi_def += abilityList.abilities[GameData.EquippedAbilities[i]].def;
             }
         }
-        maxHP = abi_hp * data.hp;
-        currentHP = maxHP;
 
-        //攻撃力/防御力をデータから取得
-        baseAttack = abi_atk * data.atk;
-        baseDefence = abi_def * data.def;
+        // ネットワークステータスの初期化はStateAuthorityのみ
+        if (Object.HasStateAuthority)
+        {
+            maxHP = abi_hp * data.hp;
+            currentHP = maxHP;
+
+            //攻撃力/防御力をデータから取得
+            baseAttack = abi_atk * data.atk;
+            baseDefence = abi_def * data.def;
+
+            //パワーを初期化
+            Power = 0;
+        }
 
         Debug.Log(data.name + "の最大体力は" + maxHP);
         Debug.Log(data.name + "の現在体力は" + currentHP);
@@ -110,12 +173,19 @@ public class PlayerStatus : MonoBehaviour
         // キャラクターデータを取得
         characterData = data;
 
-        // キャラクター固有のステータスを設定
-        maxHP = data.hp;
-        currentHP = maxHP;
+        // ネットワークステータスの初期化はStateAuthorityのみ
+        if (Object.HasStateAuthority)
+        {
+            // キャラクター固有のステータスを設定
+            maxHP = data.hp;
+            currentHP = maxHP;
 
-        baseAttack = data.atk;
-        baseDefence = data.def;
+            baseAttack = data.atk;
+            baseDefence = data.def;
+
+            //パワーを初期化
+            Power = 0;
+        }
 
         Debug.Log(data.characterName + "の最大体力は" + maxHP);
         Debug.Log(data.characterName + "の現在体力は" + currentHP);
@@ -133,6 +203,9 @@ public class PlayerStatus : MonoBehaviour
     //--------------------
     public void TakeDamage(float damage)
     {
+        // StateAuthority以外は変更できない
+        if (!Object.HasStateAuthority) return;
+
         // 無敵状態ならダメージを一切受け付けない
         if (isInvincible)
         {
@@ -158,6 +231,9 @@ public class PlayerStatus : MonoBehaviour
     //========================
     public void Heal(float healAmount)
     {
+        // StateAuthority以外は変更できない
+        if (!Object.HasStateAuthority) return;
+
         currentHP += healAmount;
 
         if (currentHP > maxHP)
@@ -206,5 +282,4 @@ public class PlayerStatus : MonoBehaviour
     // CharacterData取得
     //========================
     public CharacterData CharacterData => characterData;
-
 }

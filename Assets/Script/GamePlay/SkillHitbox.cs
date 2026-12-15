@@ -3,6 +3,7 @@ using Effekseer;
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using Fusion;
 
 public class SkillHitbox : MonoBehaviour
 {
@@ -254,6 +255,10 @@ public class SkillHitbox : MonoBehaviour
                     hitEffect.Play();
                 }
 
+                // 攻撃者のPlayerStatusを取得
+                PlayerStatus attackerStatus =
+                    transform.root.GetComponentInChildren<PlayerStatus>();
+
                 // ボスに命中した場合
                 if (enemy is BossEnemy boss)
                 {
@@ -270,8 +275,8 @@ public class SkillHitbox : MonoBehaviour
                 }
                 else
                 {
-                    // それ以外の敵は通常のダメージ処理
-                    enemy.TakeDamage(attackDamage);
+                    // それ以外の敵は攻撃者情報と一緒にダメージ処理
+                    enemy.TakeDamage(attackDamage, attackerStatus);
                 }
 
                 Debug.Log($"【命中】{enemy.gameObject.name} に {attackDamage} ダメージ！");
