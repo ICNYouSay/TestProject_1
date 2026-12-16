@@ -134,7 +134,7 @@ public class CharacterSelectUIManager : MonoBehaviour
 		SetUIPosition();
 		OnControllerInput();
 
-		UpdateCursorPos();
+		UpdateCursorPos(); 
 
 		if (GameData.UIActive)
 		{
