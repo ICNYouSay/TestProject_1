@@ -52,17 +52,21 @@ public class BossTransition : IEnemyTransition
                         // 第2形態かどうかで攻撃の確率を変化させる
                         if (boss.IsPhase2)
                         {
-                            if (randomValue < 0.4f)
+                            if (randomValue < 0.30f)
                             {
-                                return boss.ClawState;   // 40% クロー
+                                return boss.ClawState;   // 30% クロー
                             }
-                            else if (randomValue < 0.75f)
+                            else if (randomValue < 0.55f)
                             {
-                                return boss.ShotState;   // 35% シュート
+                                return boss.ShotState;   // 25% シュート
+                            }
+                            else if (randomValue < 0.80f)
+                            {
+                                return boss.BeamState;   // 25% ビーム
                             }
                             else
                             {
-                                return boss.RushState;   // 25% 突進攻撃
+                                return boss.RushState;   // 20% 突進攻撃
                             }
                         }
                         else
@@ -146,6 +150,14 @@ public class BossTransition : IEnemyTransition
         }
         // Shot攻撃が終わったとき
         if (currentState is ShotState)
+        {
+            if (boss.IsAttackFinished())
+            {
+                return boss.IdleState;
+            }
+        }
+        // ビーム攻撃が終わったとき
+        if (currentState is BeamState)
         {
             if (boss.IsAttackFinished())
             {

@@ -1,16 +1,15 @@
+
 using Fusion;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 // 敵のステータスを管理するクラス
 public class EnemyStatus : NetworkBehaviour
 {
     [Header("最大HP")]
+    [FormerlySerializedAs("maxHP")]
     [SerializeField]
-    private float maxHP = 1000;
-
-    [Header("現在HP")]
-    [SerializeField]
-    private float currentHP;
+    private float initialMaxHP = 500;
 
     [Header("基礎防御力")]
     [SerializeField]
@@ -31,6 +30,16 @@ public class EnemyStatus : NetworkBehaviour
     [Header("バフマネージャー")]
     [SerializeField]
     public BuffManager buffManager;
+
+    //=================================
+    // ネットワーク同期するHP
+    //=================================
+
+    [Networked]
+    public float MaxHP { get; private set; }
+
+    [Networked]
+    public float CurrentHP { get; private set; }
 
     public event System.Action<float> OnDamage;
 
@@ -65,9 +74,17 @@ public class EnemyStatus : NetworkBehaviour
     //--------------------
     // 初期化
     //--------------------
-    private void Awake()
+    public override void Spawned()
     {
-        currentHP = maxHP;
+        if (Object.HasStateAuthority)
+        {
+            MaxHP = initialMaxHP;
+            CurrentHP = MaxHP;
+
+            Debug.Log(
+                $"【敵初期化】{gameObject.name} HPを満タン（{MaxHP}）に設定しました！"
+            );
+        }
     }
 
     //--------------------
@@ -83,15 +100,25 @@ public class EnemyStatus : NetworkBehaviour
     //--------------------
     public void TakeDamage(float damage)
     {
+        if (!Object.HasStateAuthority)
+            return;
+
+        if (IsDead())
+            return;
+
         // バフ込み防御力を使用
         float finalDamage = Mathf.Max(0, damage - Defence);
 
-        currentHP -= finalDamage;
+        CurrentHP -= finalDamage;
 
-        if (currentHP < 0)
+        if (CurrentHP < 0)
         {
-            currentHP = 0;
+            CurrentHP = 0;
         }
+
+        Debug.Log(
+            $"【敵被弾】{finalDamage} ダメージ！ 残りHP：{CurrentHP}"
+        );
 
         OnDamage?.Invoke(finalDamage);
     }
@@ -101,11 +128,17 @@ public class EnemyStatus : NetworkBehaviour
     //--------------------
     public void Heal(float healAmount)
     {
-        currentHP += healAmount;
+        if (!Object.HasStateAuthority)
+            return;
 
-        if (currentHP > maxHP)
+        if (IsDead())
+            return;
+
+        CurrentHP += healAmount;
+
+        if (CurrentHP > MaxHP)
         {
-            currentHP = maxHP;
+            CurrentHP = MaxHP;
         }
     }
 
@@ -114,16 +147,12 @@ public class EnemyStatus : NetworkBehaviour
     //--------------------
     public bool IsDead()
     {
-        return currentHP <= 0;
+        return CurrentHP <= 0;
     }
 
     //--------------------
     // Getter
     //--------------------
-    public float CurrentHP => currentHP;
-
-    public float MaxHP => maxHP;
-
     public float GivePower => givePower;
 
     public float Experience => experience;

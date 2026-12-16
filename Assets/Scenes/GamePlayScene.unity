@@ -1533,6 +1533,75 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
+--- !u!1 &599352930
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 599352931}
+  - component: {fileID: 599352933}
+  - component: {fileID: 599352932}
+  m_Layer: 0
+  m_Name: 'BeamHitbox '
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &599352931
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 599352930}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: 0.000000007450581, w: 1}
+  m_LocalPosition: {x: 0.03650761, y: 0, z: 38.3}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1874011459}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &599352932
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 599352930}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a0fcc1e2147f074ebbe504efedf829c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHitbox
+  attackDamage: 500
+  startDelay: 2
+  activeDuration: 3
+--- !u!65 &599352933
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 599352930}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 12, y: 2, z: 60}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &630828459
 GameObject:
   m_ObjectHideFlags: 0
@@ -4568,6 +4637,7 @@ Transform:
   - {fileID: 671014385}
   - {fileID: 1926741556}
   - {fileID: 322591325}
+  - {fileID: 599352931}
   - {fileID: 366121279}
   - {fileID: 18525597}
   - {fileID: 1770057078}
@@ -4605,6 +4675,7 @@ MonoBehaviour:
   shotPoint: {fileID: 1591263683}
   breathDelay: 1.2
   rushHitbox: {fileID: 210849777}
+  beamHitbox: {fileID: 599352932}
   basePower: 1000
   isPhase2: 0
   currentTarget: {fileID: 0}
@@ -4727,7 +4798,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d780efe2bf95e1479369d47632b9701, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossStatus
-  initialMaxHP: 500000
+  initialMaxHP: 50000
   baseDefence: 20
   baseAttack: 50
   givePower: 5
@@ -4860,13 +4931,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7fdbe233ab5bb84418ccaa3637eb8de0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyStatus
-  maxHP: 500000
-  currentHP: 0
+  initialMaxHP: 500000
   baseDefence: 20
   baseAttack: 50
   givePower: 5
   experience: 50
   buffManager: {fileID: 0}
+  _MaxHP: 0
+  _CurrentHP: 0
 --- !u!95 &1926741559
 Animator:
   serializedVersion: 7
