@@ -23,7 +23,7 @@ MonoBehaviour:
   - path: ../../EffectTex/particle2.png
     texture: {fileID: 2800000, guid: b64a0f443e9b99e4abc1d258f6fb20bd, type: 3}
   - path: ../../Texture/hexagon.png
-    texture: {fileID: 2800000, guid: ae763650f6877b0429e31ba9b692e6e0, type: 3}
+    texture: {fileID: 0}
   soundResources:
   - path: ../../EffectSound/SE_34.wav
     clip: {fileID: 8300000, guid: 2ad7e79c38c003541a3b7b1d8e816fe3, type: 3}
