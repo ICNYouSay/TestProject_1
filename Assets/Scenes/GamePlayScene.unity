@@ -1239,7 +1239,7 @@ MonoBehaviour:
   EmitterScale: 1
   TimeScale: 0
   effectAsset: {fileID: 11400000, guid: ff5ea52586f779745b1d7b5f4fce671f, type: 2}
-  playOnStart: 0
+  playOnStart: 1
   isLooping: 1
 --- !u!4 &411571717
 Transform:
