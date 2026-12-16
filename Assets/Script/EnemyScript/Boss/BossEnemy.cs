@@ -18,6 +18,7 @@ public class BossEnemy : EnemyBase
     [SerializeField] private Transform shotPoint;
     [SerializeField] private float breathDelay;
     [SerializeField] private EnemyHitbox rushHitbox;
+    [SerializeField] private EnemyHitbox beamHitbox;
 
     [Header("攻撃倍率設定")]
     [SerializeField] private float basePower = 1000f;
@@ -38,6 +39,7 @@ public class BossEnemy : EnemyBase
     private RushState rushState;
     private Phase2TransitionState phase2TransitionState;
     private ShotState shotState;
+    private BeamState beamState;
     private BossDyingState bossDyingState;
 
     [Header("ターゲット設定")]
@@ -60,6 +62,7 @@ public class BossEnemy : EnemyBase
     public RushState RushState => rushState;
     public Phase2TransitionState Phase2TransitionState => phase2TransitionState;
     public ShotState ShotState => shotState;
+    public BeamState BeamState => beamState;
     public BossDyingState BossDyingState => bossDyingState;
     public float AttackRange => attackRange;
     public bool IsPhase2 => isPhase2;
@@ -103,6 +106,7 @@ public class BossEnemy : EnemyBase
         rushState = new RushState();
         phase2TransitionState = new Phase2TransitionState();
         shotState = new ShotState();
+        beamState = new BeamState();
         bossDyingState = new BossDyingState();
     }
 
@@ -429,6 +433,16 @@ public class BossEnemy : EnemyBase
         else
         {
             Debug.LogWarning("[BossEnemy] Shot用Prefabまたは発射位置が設定されていません！");
+        }
+    }
+
+    // ビーム攻撃の処理
+    public void BeamAttack()
+    {
+        Debug.Log("ボスの「ビーム」処理実行！");
+        if (beamHitbox != null)
+        {
+            beamHitbox.TriggerAttack();
         }
     }
 
