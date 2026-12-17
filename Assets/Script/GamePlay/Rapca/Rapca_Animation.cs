@@ -34,6 +34,8 @@ public class Rapca_Animation : CharacterAnimation
 
     public void TimeMagicPressed()
     {
+        MessageWindowManager.Instance.ShowPlayerMessage("••ˆó‚³‚ê‚µ‹Ö’f‚Ì–‚–@ !", 2.0f);
+
         Debug.Log("‹Ö’f‚Ì–‚–@ ”­“®I");
         _TimeMagicPressed = true;
 
@@ -65,6 +67,8 @@ public class Rapca_Animation : CharacterAnimation
     // “Áê‹ZB”­“®‚ÉŒÄ‚Ño‚·
     public void HopePressed()
     {
+        MessageWindowManager.Instance.ShowPlayerMessage("‰ğ•ú‚³‚ê‚µŠó–]‚Ì“`à !", 2.0f);
+
         Debug.Log("Šó–]‚Ì—Í ”­“®I");
 
         if (anim != null)
