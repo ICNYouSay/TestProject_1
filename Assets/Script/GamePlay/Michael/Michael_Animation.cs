@@ -24,7 +24,8 @@ public class Michael_Animation : CharacterAnimation
 
     public void StraightPressed()
     {
-        Debug.Log("G.O.ストレート発動！");
+        MessageWindowManager.Instance.ShowPlayerMessage("G.O.ストレート !", 3.0f);
+        Debug.Log("G.O.ストレート ！");
         anim.SetBool("CanWalk", false);
         _StraightPressed = true;
 
@@ -43,6 +44,8 @@ public class Michael_Animation : CharacterAnimation
 
     public void KOStarPunchPressed()
     {
+        MessageWindowManager.Instance.ShowPlayerMessage("K.O.スターパンチ !", 3.5f);
+
         Debug.Log("K.O.スターパンチ発動！");
         anim.SetBool("CanWalk", false);
         _KOStarPunchPressed = true;

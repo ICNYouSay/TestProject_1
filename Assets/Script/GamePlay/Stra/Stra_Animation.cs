@@ -46,6 +46,8 @@ public class Stra_Animation : CharacterAnimation
     // 特殊技A：JudgmentRay
     public void PlayJudgmentRay()
     {
+        MessageWindowManager.Instance.ShowPlayerMessage("ジャッジメント・レイ !", 6.5f);
+
         if (anim != null)
         {
             anim.SetBool("CanWalk", false);
@@ -60,6 +62,8 @@ public class Stra_Animation : CharacterAnimation
     // 特殊技B：GenerateNine
     public void PlayGenerateNine()
     {
+        MessageWindowManager.Instance.ShowPlayerMessage("ジェネレイト・ナイン !", 9.5f);
+
         if (anim != null)
         {
             anim.SetBool("CanWalk", false);
