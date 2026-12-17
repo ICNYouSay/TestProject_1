@@ -6,8 +6,14 @@ using UnityEngine;
 [RequireComponent(typeof(NetworkObject))]
 public class BossAttackWarning : NetworkBehaviour
 {
-    [Header("しっぽ攻撃の予測表示")]
+    [Header("攻撃予測表示")]
     [SerializeField] private MeshRenderer tailWarningRenderer;
+    [SerializeField] private MeshRenderer biteWarningRenderer;
+    [SerializeField] private MeshRenderer clawWarningRenderer;
+    [SerializeField] private MeshRenderer breathWarningRenderer;
+    [SerializeField] private MeshRenderer shotWarningRenderer;
+    [SerializeField] private MeshRenderer beamWarningRenderer;
+    [SerializeField] private MeshRenderer rushWarningRenderer;
 
     [Header("点滅設定")]
     [Tooltip("警告表示中の最低透明度")]
@@ -24,95 +30,231 @@ public class BossAttackWarning : NetworkBehaviour
     [Tooltip("攻撃直前に点滅を速くする倍率")]
     [SerializeField] private float fastBlinkMultiplier = 3f;
 
-    // 予測表示の終了タイマー（全プレイヤーに同期）
-    [Networked]
-    private TickTimer TailWarningTimer { get; set; }
+    [Header("攻撃直前と判定する時間")]
+    [SerializeField] private float fastBlinkTime = 0.5f;
+
+    // 各攻撃の予測表示終了タイマー（全プレイヤーに同期）
+    [Networked] private TickTimer TailWarningTimer { get; set; }
+    [Networked] private TickTimer BiteWarningTimer { get; set; }
+    [Networked] private TickTimer ClawWarningTimer { get; set; }
+    [Networked] private TickTimer BreathWarningTimer { get; set; }
+    [Networked] private TickTimer ShotWarningTimer { get; set; }
+    [Networked] private TickTimer BeamWarningTimer { get; set; }
+    [Networked] private TickTimer RushWarningTimer { get; set; }
 
     private MaterialPropertyBlock propertyBlock;
-    private Color originalColor = Color.white;
+
+    private Color tailColor = Color.white;
+    private Color biteColor = Color.white;
+    private Color clawColor = Color.white;
+    private Color breathColor = Color.white;
+    private Color shotColor = Color.white;
+    private Color beamColor = Color.white;
+    private Color rushColor = Color.white;
 
     public override void Spawned()
     {
         if (Object.HasStateAuthority)
         {
             TailWarningTimer = TickTimer.None;
+            BiteWarningTimer = TickTimer.None;
+            ClawWarningTimer = TickTimer.None;
+            BreathWarningTimer = TickTimer.None;
+            ShotWarningTimer = TickTimer.None;
+            BeamWarningTimer = TickTimer.None;
+            RushWarningTimer = TickTimer.None;
         }
 
         propertyBlock = new MaterialPropertyBlock();
 
-        if (tailWarningRenderer != null)
+        InitializeRenderer(tailWarningRenderer, ref tailColor);
+        InitializeRenderer(biteWarningRenderer, ref biteColor);
+        InitializeRenderer(clawWarningRenderer, ref clawColor);
+        InitializeRenderer(breathWarningRenderer, ref breathColor);
+        InitializeRenderer(shotWarningRenderer, ref shotColor);
+        InitializeRenderer(beamWarningRenderer, ref beamColor);
+        InitializeRenderer(rushWarningRenderer, ref rushColor);
+    }
+
+    // Rendererの初期化
+    private void InitializeRenderer(MeshRenderer renderer, ref Color originalColor)
+    {
+        if (renderer == null)
         {
-            tailWarningRenderer.enabled = false;
+            Debug.LogWarning("[BossAttackWarning] Rendererが設定されていません！");
+            return;
+        }
 
-            Material mat = tailWarningRenderer.sharedMaterial;
+        renderer.enabled = false;
 
-            if (mat != null)
-            {
-                if (mat.HasProperty("_BaseColor"))
-                    originalColor = mat.GetColor("_BaseColor");
-                else if (mat.HasProperty("_Color"))
-                    originalColor = mat.GetColor("_Color");
-            }
+        Material mat = renderer.sharedMaterial;
+
+        if (mat != null)
+        {
+            if (mat.HasProperty("_BaseColor"))
+                originalColor = mat.GetColor("_BaseColor");
+            else if (mat.HasProperty("_Color"))
+                originalColor = mat.GetColor("_Color");
+        }
+        else
+        {
+            Debug.LogWarning(
+                $"[BossAttackWarning] {renderer.name} にMaterialがありません！"
+            );
         }
     }
 
-    // StateAuthorityから呼び出す
-    public void ShowTailWarning(float duration)
+    // 警告表示タイマーを作成
+    private TickTimer CreateWarningTimer(float duration, string attackName)
     {
         if (!Object.HasStateAuthority)
+        {
+            Debug.LogWarning(
+                $"[攻撃予測] {attackName}：StateAuthorityではないためタイマーを設定できません。"
+            );
+
+            return TickTimer.None;
+        }
+
+        if (duration <= 0f)
+        {
+            Debug.LogWarning(
+                $"[攻撃予測] {attackName}：表示時間が0以下です。 Duration:{duration}"
+            );
+
+            return TickTimer.None;
+        }
+
+        TickTimer timer = TickTimer.CreateFromSeconds(Runner, duration);
+
+        Debug.Log(
+            $"【攻撃予測タイマー設定】{attackName} / " +
+            $"Duration:{duration:F2}秒 / " +
+            $"Remaining:{timer.RemainingTime(Runner)}"
+        );
+
+        return timer;
+    }
+
+    // しっぽ攻撃
+    public void ShowTailWarning(float duration)
+    {
+        if (!Object.HasStateAuthority || duration <= 0f)
             return;
 
-        if (duration <= 0)
+        TailWarningTimer = CreateWarningTimer(duration, "しっぽ攻撃");
+    }
+
+    // 噛みつき攻撃
+    public void ShowBiteWarning(float duration)
+    {
+        if (!Object.HasStateAuthority || duration <= 0f)
             return;
 
-        TailWarningTimer =
-            TickTimer.CreateFromSeconds(Runner, duration);
+        BiteWarningTimer = CreateWarningTimer(duration, "噛みつき攻撃");
+    }
 
-        Debug.Log("【攻撃予測】しっぽ攻撃の範囲を表示！");
+    // クロー攻撃
+    public void ShowClawWarning(float duration)
+    {
+        if (!Object.HasStateAuthority || duration <= 0f)
+            return;
+
+        ClawWarningTimer = CreateWarningTimer(duration, "クロー攻撃");
+    }
+
+    // ブレス攻撃
+    public void ShowBreathWarning(float duration)
+    {
+        if (!Object.HasStateAuthority || duration <= 0f)
+            return;
+
+        BreathWarningTimer = CreateWarningTimer(duration, "ブレス攻撃");
+    }
+
+    // Shot攻撃
+    public void ShowShotWarning(float duration)
+    {
+        if (!Object.HasStateAuthority || duration <= 0f)
+            return;
+
+        ShotWarningTimer = CreateWarningTimer(duration, "Shot攻撃");
+    }
+
+    // ビーム攻撃
+    public void ShowBeamWarning(float duration)
+    {
+        if (!Object.HasStateAuthority || duration <= 0f)
+            return;
+
+        BeamWarningTimer = CreateWarningTimer(duration, "ビーム攻撃");
+    }
+
+    // 突進攻撃
+    public void ShowRushWarning(float duration)
+    {
+        if (!Object.HasStateAuthority || duration <= 0f)
+            return;
+
+        RushWarningTimer = CreateWarningTimer(duration, "突進攻撃");
     }
 
     // 全プレイヤーの画面で表示状態を更新
     public override void Render()
     {
-        if (tailWarningRenderer == null)
+        UpdateWarning(tailWarningRenderer, TailWarningTimer, tailColor);
+        UpdateWarning(biteWarningRenderer, BiteWarningTimer, biteColor);
+        UpdateWarning(clawWarningRenderer, ClawWarningTimer, clawColor);
+        UpdateWarning(breathWarningRenderer, BreathWarningTimer, breathColor);
+        UpdateWarning(shotWarningRenderer, ShotWarningTimer, shotColor);
+        UpdateWarning(beamWarningRenderer, BeamWarningTimer, beamColor);
+        UpdateWarning(rushWarningRenderer, RushWarningTimer, rushColor);
+    }
+
+    // 警告表示・点滅処理
+    private void UpdateWarning(
+        MeshRenderer renderer,
+        TickTimer timer,
+        Color originalColor)
+    {
+        if (renderer == null)
             return;
 
-        bool shouldShow =
-            !TailWarningTimer.ExpiredOrNotRunning(Runner);
+        bool shouldShow = !timer.ExpiredOrNotRunning(Runner);
 
         if (!shouldShow)
         {
-            tailWarningRenderer.enabled = false;
+            renderer.enabled = false;
             return;
         }
 
-        tailWarningRenderer.enabled = true;
+        renderer.enabled = true;
 
-        // 残り時間を取得
-        float remainingTime =
-            TailWarningTimer.RemainingTime(Runner) ?? 0f;
+        float remainingTime = timer.RemainingTime(Runner) ?? 0f;
 
-        // 攻撃が近づくほど点滅を速くする
+        Debug.Log(
+            $"【警告表示中】{renderer.name} / 残り時間：{remainingTime:F2}秒"
+        );
+
+        // 攻撃直前は点滅を速くする
         float speedMultiplier =
-            remainingTime < 0.5f
+            remainingTime < fastBlinkTime
             ? fastBlinkMultiplier
             : 1f;
 
-        float blink =
-            Mathf.PingPong(
-                Time.time * blinkSpeed * speedMultiplier,
-                1f
-            );
+        float blink = Mathf.PingPong(
+            Time.time * blinkSpeed * speedMultiplier,
+            1f
+        );
 
-        // 透明度を変化させる
         float alpha = Mathf.Lerp(minAlpha, maxAlpha, blink);
 
         Color warningColor = originalColor;
         warningColor.a = alpha;
 
-        tailWarningRenderer.GetPropertyBlock(propertyBlock);
+        renderer.GetPropertyBlock(propertyBlock);
 
-        Material mat = tailWarningRenderer.sharedMaterial;
+        Material mat = renderer.sharedMaterial;
 
         if (mat != null)
         {
@@ -122,6 +264,6 @@ public class BossAttackWarning : NetworkBehaviour
                 propertyBlock.SetColor("_Color", warningColor);
         }
 
-        tailWarningRenderer.SetPropertyBlock(propertyBlock);
+        renderer.SetPropertyBlock(propertyBlock);
     }
 }

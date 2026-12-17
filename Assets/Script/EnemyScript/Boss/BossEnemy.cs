@@ -17,6 +17,11 @@ public class BossEnemy : EnemyBase
     [SerializeField] private GameObject shotPrefab;
     [SerializeField] private Transform shotPoint;
     [SerializeField] private float breathDelay;
+
+    [Header("Shot攻撃設定")]
+    [Tooltip("Shot攻撃の発射前の待ち時間")]
+    [SerializeField] private float shotDelay = 1.5f;
+
     [SerializeField] private EnemyHitbox rushHitbox;
     [SerializeField] private EnemyHitbox beamHitbox;
 
@@ -389,6 +394,14 @@ public class BossEnemy : EnemyBase
 
         if (biteHitbox != null)
         {
+            // 攻撃前の予測表示
+            if (bossAttackWarning != null)
+            {
+                bossAttackWarning.ShowBiteWarning(
+                    biteHitbox.StartDelay
+                );
+            }
+
             biteHitbox.TriggerAttack();
         }
     }
@@ -400,6 +413,14 @@ public class BossEnemy : EnemyBase
 
         if (clawHitbox != null)
         {
+            // 攻撃前の予測表示
+            if (bossAttackWarning != null)
+            {
+                bossAttackWarning.ShowClawWarning(
+                    clawHitbox.StartDelay
+                );
+            }
+
             clawHitbox.TriggerAttack();
         }
     }
@@ -428,6 +449,13 @@ public class BossEnemy : EnemyBase
     public void BreathAttack()
     {
         Debug.Log("ボスの「ブレス」予備動作スタート！");
+
+        // 攻撃前の予測表示
+        if (bossAttackWarning != null)
+        {
+            bossAttackWarning.ShowBreathWarning(breathDelay);
+        }
+
         StartCoroutine(ShootFireballAfterDelay(breathDelay));
     }
 
@@ -446,7 +474,21 @@ public class BossEnemy : EnemyBase
     // Shot攻撃の処理
     public void ShotAttack()
     {
-        Debug.Log("ボスの「Shot」処理実行！");
+        Debug.Log("ボスの「Shot」予備動作スタート！");
+
+        // 攻撃前の予測表示
+        if (bossAttackWarning != null)
+        {
+            bossAttackWarning.ShowShotWarning(shotDelay);
+        }
+
+        StartCoroutine(ShootShotAfterDelay(shotDelay));
+    }
+
+    // 溜めが終わった瞬間にShotの弾を生み出す
+    private System.Collections.IEnumerator ShootShotAfterDelay(float delay)
+    {
+        yield return new WaitForSeconds(delay);
 
         if (shotPrefab != null && shotPoint != null)
         {
@@ -466,6 +508,14 @@ public class BossEnemy : EnemyBase
 
         if (beamHitbox != null)
         {
+            // 攻撃前の予測表示
+            if (bossAttackWarning != null)
+            {
+                bossAttackWarning.ShowBeamWarning(
+                    beamHitbox.StartDelay
+                );
+            }
+
             beamHitbox.TriggerAttack();
         }
     }
@@ -477,6 +527,14 @@ public class BossEnemy : EnemyBase
 
         if (rushHitbox != null)
         {
+            // 攻撃前の予測表示
+            if (bossAttackWarning != null)
+            {
+                bossAttackWarning.ShowRushWarning(
+                    rushHitbox.StartDelay
+                );
+            }
+
             rushHitbox.TriggerAttack();
         }
     }
