@@ -15,11 +15,16 @@ public class EnemyHitbox : MonoBehaviour
     [Tooltip("判定が出ている時間")]
     [SerializeField] private float activeDuration;
 
+    // 攻撃判定が有効になるまでの時間
+    public float StartDelay => startDelay;
+
     private BoxCollider _col;
     private SphereCollider _sphereCol;
 
     // 1回の攻撃でダメージを与えたプレイヤーを記録
     private HashSet<PlayerStatus> hitPlayers = new HashSet<PlayerStatus>();
+
+
 
     void Awake()
     {
@@ -80,7 +85,12 @@ public class EnemyHitbox : MonoBehaviour
             if (!isActive) return;
 
             Gizmos.color = Color.red;
-            Gizmos.matrix = Matrix4x4.TRS(transform.position, transform.rotation, transform.lossyScale);
+            Gizmos.matrix = Matrix4x4.TRS(
+                transform.position,
+                transform.rotation,
+                transform.lossyScale
+            );
+
             // 描画
             Gizmos.DrawWireCube(boxCol.center, boxCol.size);
             return;
@@ -96,8 +106,12 @@ public class EnemyHitbox : MonoBehaviour
             if (!isActive) return;
 
             Gizmos.color = Color.red;
-            Gizmos.matrix = Matrix4x4.TRS(transform.position, transform.rotation, transform.lossyScale);
-            // 描画
+            Gizmos.matrix = Matrix4x4.TRS(
+                transform.position,
+                transform.rotation,
+                transform.lossyScale
+            );
+
             Gizmos.DrawWireSphere(sphereCol.center, sphereCol.radius);
             return;
         }
@@ -106,7 +120,8 @@ public class EnemyHitbox : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         // 敵自身や敵同士への誤爆を防止
-        if (other.gameObject == this.transform.root.gameObject || other.transform.IsChildOf(this.transform.root))
+        if (other.gameObject == this.transform.root.gameObject ||
+            other.transform.IsChildOf(this.transform.root))
         {
             return;
         }

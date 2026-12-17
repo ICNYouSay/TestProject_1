@@ -42,6 +42,9 @@ public class BossEnemy : EnemyBase
     private BeamState beamState;
     private BossDyingState bossDyingState;
 
+    // ボスの攻撃範囲予測表示
+    private BossAttackWarning bossAttackWarning;
+
     [Header("ターゲット設定")]
     [SerializeField] private Transform currentTarget;
 
@@ -108,6 +111,14 @@ public class BossEnemy : EnemyBase
         shotState = new ShotState();
         beamState = new BeamState();
         bossDyingState = new BossDyingState();
+
+        // 攻撃範囲予測表示を取得
+        bossAttackWarning = GetComponent<BossAttackWarning>();
+
+        if (bossAttackWarning == null)
+        {
+            Debug.LogWarning("[BossEnemy] BossAttackWarningが見つかりません！");
+        }
     }
 
     // 更新
@@ -375,6 +386,7 @@ public class BossEnemy : EnemyBase
     public void BiteAttack()
     {
         Debug.Log("ボスの「かみつき」処理実行！");
+
         if (biteHitbox != null)
         {
             biteHitbox.TriggerAttack();
@@ -385,6 +397,7 @@ public class BossEnemy : EnemyBase
     public void ClawAttack()
     {
         Debug.Log("ボスの「クロー」処理実行！");
+
         if (clawHitbox != null)
         {
             clawHitbox.TriggerAttack();
@@ -395,8 +408,18 @@ public class BossEnemy : EnemyBase
     public void TailAttack()
     {
         Debug.Log("ボスの「しっぽ回転」処理実行！");
+
         if (tailHitbox != null)
         {
+            // 攻撃前の予測表示
+            if (bossAttackWarning != null)
+            {
+                bossAttackWarning.ShowTailWarning(
+                    tailHitbox.StartDelay
+                );
+            }
+
+            // 既存の攻撃処理
             tailHitbox.TriggerAttack();
         }
     }
@@ -440,6 +463,7 @@ public class BossEnemy : EnemyBase
     public void BeamAttack()
     {
         Debug.Log("ボスの「ビーム」処理実行！");
+
         if (beamHitbox != null)
         {
             beamHitbox.TriggerAttack();
@@ -450,6 +474,7 @@ public class BossEnemy : EnemyBase
     public void RushAttack()
     {
         Debug.Log("ボスの「突進」処理実行！");
+
         if (rushHitbox != null)
         {
             rushHitbox.TriggerAttack();
