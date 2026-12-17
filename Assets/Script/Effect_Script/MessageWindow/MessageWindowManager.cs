@@ -18,6 +18,10 @@ public class MessageWindowManager : MonoBehaviour
     private Coroutine playerRoutine;// プレイヤーメッセージ表示用のコルーチン
     private Coroutine bossRoutine;// ボスメッセージ表示用のコルーチン
 
+    // ウィンドウの表示状態を管理するフラグ
+    private bool isPlayerShowing = false;
+    private bool isBossShowing = false;
+
     private void Awake()
     {
         // シングルトンの設定
@@ -31,6 +35,10 @@ public class MessageWindowManager : MonoBehaviour
     /// プレイヤーメッセージ表示
     public void ShowPlayerMessage(string message, float time = 2f)
     {
+        // 表示中なら何もしない
+        if (isPlayerShowing)
+            return;
+
         // 既に表示中のコルーチンがあれば停止する
         if (playerRoutine != null)
             StopCoroutine(playerRoutine);
@@ -42,6 +50,10 @@ public class MessageWindowManager : MonoBehaviour
     /// ボスメッセージ表示
     public void ShowBossMessage(string message, float time = 3f)
     {
+        // 表示中なら何もしない
+        if (isBossShowing)
+            return;
+
         // 既に表示中のコルーチンがあれば停止する
         if (bossRoutine != null)
             StopCoroutine(bossRoutine);
@@ -54,6 +66,9 @@ public class MessageWindowManager : MonoBehaviour
     private IEnumerator PlayerRoutine(string message, float time)
     {
         // メッセージを設定してウィンドウを表示
+        isPlayerShowing = true;
+
+        // メッセージを設定してウィンドウを表示
         playerText.text = message;
         playerWindow.SetActive(true);
 
@@ -62,12 +77,18 @@ public class MessageWindowManager : MonoBehaviour
 
         // ウィンドウを非表示にしてコルーチンを終了
         playerWindow.SetActive(false);
+
+        // ウィンドウの表示状態を更新
+        isPlayerShowing = false;
         playerRoutine = null;
     }
 
     /// ボスメッセージ表示用のコルーチン
     private IEnumerator BossRoutine(string message, float time)
     {
+        // メッセージを設定してウィンドウを表示
+        isBossShowing = true;
+
         // メッセージを設定してウィンドウを表示
         bossText.text = message;
         bossWindow.SetActive(true);
@@ -77,6 +98,9 @@ public class MessageWindowManager : MonoBehaviour
 
         // ウィンドウを非表示にしてコルーチンを終了
         bossWindow.SetActive(false);
+
+        // ウィンドウの表示状態を更新
+        isBossShowing = false;
         bossRoutine = null;
     }
 }
