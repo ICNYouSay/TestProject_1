@@ -32,6 +32,13 @@ public class BossEnemy : EnemyBase
     [SerializeField] private bool isPhase2 = false;
 
     private Animator anim;
+
+    // Fusionのアニメーション同期用
+    private NetworkMecanimAnimator networkAnim;
+
+    // FusionのNetworkObject
+    private Fusion.NetworkObject networkObject;
+
     private CharacterController charController;
     private NetworkCharacterController networkController;
 
@@ -91,6 +98,22 @@ public class BossEnemy : EnemyBase
         transition = new BossTransition();
 
         anim = GetComponentInChildren<Animator>();
+
+        // Fusionのアニメーション同期コンポーネントを取得
+        networkAnim = GetComponent<NetworkMecanimAnimator>();
+
+        if (networkAnim == null)
+        {
+            Debug.LogError("[BossEnemy] NetworkMecanimAnimatorが見つかりません！");
+        }
+
+        // FusionのNetworkObjectを取得
+        networkObject = GetComponent<Fusion.NetworkObject>();
+
+        if (networkObject == null)
+        {
+            Debug.LogError("[BossEnemy] NetworkObjectが見つかりません！");
+        }
 
         charController = GetComponent<CharacterController>();
 
@@ -582,7 +605,19 @@ public class BossEnemy : EnemyBase
                 return;
             }
 
-            anim.SetTrigger(triggerName);
+            // FusionのStateAuthorityからアニメーションを同期する
+            if (networkAnim != null && networkObject != null)
+            {
+                if (networkObject.HasStateAuthority)
+                {
+                    networkAnim.SetTrigger(triggerName);
+                }
+            }
+            else
+            {
+                // NetworkMecanimAnimatorが存在しない場合の通常再生
+                anim.SetTrigger(triggerName);
+            }
         }
     }
 
