@@ -118,10 +118,17 @@ public class PlayerController : NetworkBehaviour
             if (gamepad.leftShoulder.wasPressedThisFrame)
             {
                 AbilityMenuOpen = true;
+                GameObject.Find("AbilityChoiceUI").GetComponent<AbilityUseManager>().OpenAbilityUseMenu();
             }
             else if (gamepad.leftShoulder.wasReleasedThisFrame)
             {
                 AbilityMenuOpen = false;
+                GameObject.Find("AbilityChoiceUI").GetComponent<AbilityUseManager>().CloseAbilityUseMenu();
+            }
+
+            if (AbilityMenuOpen)
+            {
+                GameObject.Find("AbilityChoiceUI").GetComponent<AbilityUseManager>().UpdateCursor(gamepad.rightStick.ReadValue());
             }
 
             if (gamepad.buttonSouth.wasPressedThisFrame)

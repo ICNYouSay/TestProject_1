@@ -10,6 +10,8 @@ TagManager:
   - AbilityList
   - CharacterChangeButton
   - AbilityChangeButton
+  - HPBarFill
+  - AbilityChoiceUI
   layers:
   - Default
   - TransparentFX
