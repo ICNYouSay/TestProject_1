@@ -146,6 +146,22 @@ public class PlayerController : NetworkBehaviour
         }
         else
         {
+            if (Input.GetKeyDown(KeyCode.Z))
+            {
+                AbilityMenuOpen = true;
+                GameObject.Find("AbilityChoiceUI").GetComponent<AbilityUseManager>().OpenAbilityUseMenu();
+            }
+            else if (Input.GetKeyUp(KeyCode.Z))
+            {
+                AbilityMenuOpen = false;
+                GameObject.Find("AbilityChoiceUI").GetComponent<AbilityUseManager>().CloseAbilityUseMenu();
+            }
+
+            if (AbilityMenuOpen)
+            {
+                GameObject.Find("AbilityChoiceUI").GetComponent<AbilityUseManager>().UpdateCursor(new Vector2(0,0));
+            }
+
             if (Input.GetKeyDown(KeyCode.E))
             {
                 uniqueSkillAInput = true;

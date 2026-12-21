@@ -3,14 +3,14 @@ using UnityEngine;
 public class AbilityUseManager : MonoBehaviour
 {
 	[Header("ÉAÉròg")]
-	GameObject[] AbilityButton;
+	public GameObject[] AbilityButton;
 
 
 	// Start is called once before the first execution of Update after the MonoBehaviour is created
 	void Start()
 	{
-		
-	}
+		CloseAbilityUseMenu();
+    }
 
 	// Update is called once per frame
 	void Update()
