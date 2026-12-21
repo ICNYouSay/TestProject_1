@@ -49,6 +49,7 @@ public class Cail_Animation : CharacterAnimation
 
     public void GungnirJumped()
     {
+        MessageWindowManager.Instance.ShowPlayerMessage("グングニル !", 2.0f);
         anim.SetInteger("Gungnir", 2);
         Debug.Log("Gungnir=2");
     }
@@ -79,6 +80,7 @@ public class Cail_Animation : CharacterAnimation
 
     public void YburnJumped()
     {
+        MessageWindowManager.Instance.ShowPlayerMessage("パワーオブワイバーン !", 2.0f);
         anim.SetInteger("Yburn", 2);
         Debug.Log("Yburn=2");
     }

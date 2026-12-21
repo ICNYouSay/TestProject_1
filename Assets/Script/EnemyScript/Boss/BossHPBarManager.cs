@@ -24,18 +24,28 @@ public class BossHPBarManager : MonoBehaviour
 
     void Update()
     {
+        // もしボスがまだ見つかっていなければ、毎フレーム探す
         if (bossStatus == null && targetBoss != null)
         {
             bossStatus = targetBoss.GetComponent<BossStatus>();
         }
 
-        // ボスと画像とステータスがそろっていればバーを更新する
-        if (targetBoss != null && hpBarFill != null && bossStatus != null)
-        {
-            if (bossStatus.MaxHP <= 0) return;
+        if (targetBoss == null || hpBarFill == null || bossStatus == null)
+            return;
 
-            float ratio = (float)bossStatus.CurrentHP / bossStatus.MaxHP;
-            hpBarFill.fillAmount = Mathf.Clamp01(ratio);
-        }
+        // NetworkObjectがまだSpawnされていない
+        if (bossStatus.Object == null)
+            return;
+
+        if (!bossStatus.Object.IsValid)
+            return;
+
+        // HPバーの更新
+        if (bossStatus.MaxHP <= 0)
+            return;
+
+        // HPバーの割合を計算して更新
+        float ratio = bossStatus.CurrentHP / bossStatus.MaxHP;
+        hpBarFill.fillAmount = Mathf.Clamp01(ratio);
     }
 }

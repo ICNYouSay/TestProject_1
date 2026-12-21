@@ -226,30 +226,42 @@ public class SkillHitbox : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.gameObject == this.transform.root.gameObject ||
-            other.transform.IsChildOf(this.transform.root))
+        // 自分自身への接触を除外
+        if (other.gameObject == transform.root.gameObject ||
+            other.transform.IsChildOf(transform.root))
         {
             return;
         }
 
-        if (!other.CompareTag("Enemy")) return;
-
+        // 親も含めて敵を取得
         EnemyBase enemy = other.GetComponentInParent<EnemyBase>();
 
-        if (enemy == null) return;
+        if (enemy == null)
+            return;
 
-        if (!hitEnemies.Add(enemy)) return;
+        // 同じ攻撃中の同じ敵への重複ヒットを防ぐ
+        if (!hitEnemies.Add(enemy))
+            return;
 
         if (hitEffect != null)
         {
             hitEffect.Play();
         }
 
-        PlayerStatus attackerStatus = transform.root.GetComponent<PlayerStatus>();
+        PlayerStatus attackerStatus =
+            transform.root.GetComponent<PlayerStatus>();
 
         if (attackerStatus == null)
         {
-            attackerStatus = transform.root.GetComponentInChildren<PlayerStatus>();
+            attackerStatus =
+                transform.root.GetComponentInChildren<PlayerStatus>();
+        }
+
+        // 攻撃者情報を取得できなければ処理しない
+        if (attackerStatus == null || attackerStatus.Object == null)
+        {
+            Debug.LogError("[SkillHitbox] 攻撃者のPlayerStatusが見つかりません！");
+            return;
         }
 
         // ボスに命中した場合
@@ -264,25 +276,37 @@ public class SkillHitbox : MonoBehaviour
                 return;
             }
 
-            if (attackerStatus == null || attackerStatus.Object == null)
-            {
-                Debug.LogError("[SkillHitbox] 攻撃者のPlayerStatusが見つかりません！");
-                return;
-            }
-
-            // ボスのStateAuthorityにダメージ処理を依頼する
             driver.RequestPlayerDamage(
                 attackDamage,
                 isSkillAttack,
                 attackerStatus.Object
             );
         }
+        // ゴブリンに命中した場合
+        else if (enemy is GoblinEnemy goblin)
+        {
+            GoblinNetworkDriver driver =
+                goblin.GetComponent<GoblinNetworkDriver>();
+
+            if (driver == null)
+            {
+                Debug.LogError("[SkillHitbox] GoblinNetworkDriverが見つかりません！");
+                return;
+            }
+
+            driver.RequestPlayerDamage(
+                attackDamage,
+                attackerStatus.Object
+            );
+        }
+        // その他の敵に命中した場合
         else
         {
-            // それ以外の敵は攻撃者情報と一緒にダメージ処理
             enemy.TakeDamage(attackDamage, attackerStatus);
         }
 
-        Debug.Log($"【命中】{enemy.gameObject.name} に {attackDamage} ダメージ！");
+        Debug.Log(
+            $"【命中】{enemy.gameObject.name} に {attackDamage} ダメージ！"
+        );
     }
 }

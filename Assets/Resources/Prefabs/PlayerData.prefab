@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: -945846137626508812}
   - component: {fileID: 8922268810441386383}
   - component: {fileID: 929106554212620687}
+  - component: {fileID: -701105215781097211}
   m_Layer: 0
   m_Name: PlayerData
   m_TagString: Player
@@ -131,6 +132,7 @@ MonoBehaviour:
   - {fileID: 866457387225006319}
   - {fileID: -945846137626508812}
   - {fileID: 929106554212620687}
+  - {fileID: -701105215781097211}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &5196148582981620815
 MonoBehaviour:
@@ -213,3 +215,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e793e6f5926c41340aec65f9a052dddb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NetworkActionSpeedBuff
+--- !u!114 &-701105215781097211
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2781576142622538108}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 506319458, guid: e725a070cec140c4caffb81624c8c787, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Fusion.Runtime.dll::Fusion.NetworkMecanimAnimator
+  Animator: {fileID: 0}
+  ApplyTiming: 2
+  SyncSettings: 79
+  StateHashes: 
+  TriggerHashes: 
+  TotalWords: 0

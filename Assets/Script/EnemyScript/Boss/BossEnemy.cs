@@ -17,7 +17,13 @@ public class BossEnemy : EnemyBase
     [SerializeField] private GameObject shotPrefab;
     [SerializeField] private Transform shotPoint;
     [SerializeField] private float breathDelay;
+
+    [Header("Shot攻撃設定")]
+    [Tooltip("Shot攻撃の発射前の待ち時間")]
+    [SerializeField] private float shotDelay = 1.5f;
+
     [SerializeField] private EnemyHitbox rushHitbox;
+    [SerializeField] private EnemyHitbox beamHitbox;
 
     [Header("攻撃倍率設定")]
     [SerializeField] private float basePower = 1000f;
@@ -26,6 +32,13 @@ public class BossEnemy : EnemyBase
     [SerializeField] private bool isPhase2 = false;
 
     private Animator anim;
+
+    // Fusionのアニメーション同期用
+    private NetworkMecanimAnimator networkAnim;
+
+    // FusionのNetworkObject
+    private Fusion.NetworkObject networkObject;
+
     private CharacterController charController;
     private NetworkCharacterController networkController;
 
@@ -38,7 +51,11 @@ public class BossEnemy : EnemyBase
     private RushState rushState;
     private Phase2TransitionState phase2TransitionState;
     private ShotState shotState;
+    private BeamState beamState;
     private BossDyingState bossDyingState;
+
+    // ボスの攻撃範囲予測表示
+    private BossAttackWarning bossAttackWarning;
 
     [Header("ターゲット設定")]
     [SerializeField] private Transform currentTarget;
@@ -60,6 +77,7 @@ public class BossEnemy : EnemyBase
     public RushState RushState => rushState;
     public Phase2TransitionState Phase2TransitionState => phase2TransitionState;
     public ShotState ShotState => shotState;
+    public BeamState BeamState => beamState;
     public BossDyingState BossDyingState => bossDyingState;
     public float AttackRange => attackRange;
     public bool IsPhase2 => isPhase2;
@@ -80,6 +98,22 @@ public class BossEnemy : EnemyBase
         transition = new BossTransition();
 
         anim = GetComponentInChildren<Animator>();
+
+        // Fusionのアニメーション同期コンポーネントを取得
+        networkAnim = GetComponent<NetworkMecanimAnimator>();
+
+        if (networkAnim == null)
+        {
+            Debug.LogError("[BossEnemy] NetworkMecanimAnimatorが見つかりません！");
+        }
+
+        // FusionのNetworkObjectを取得
+        networkObject = GetComponent<Fusion.NetworkObject>();
+
+        if (networkObject == null)
+        {
+            Debug.LogError("[BossEnemy] NetworkObjectが見つかりません！");
+        }
 
         charController = GetComponent<CharacterController>();
 
@@ -103,7 +137,16 @@ public class BossEnemy : EnemyBase
         rushState = new RushState();
         phase2TransitionState = new Phase2TransitionState();
         shotState = new ShotState();
+        beamState = new BeamState();
         bossDyingState = new BossDyingState();
+
+        // 攻撃範囲予測表示を取得
+        bossAttackWarning = GetComponent<BossAttackWarning>();
+
+        if (bossAttackWarning == null)
+        {
+            Debug.LogWarning("[BossEnemy] BossAttackWarningが見つかりません！");
+        }
     }
 
     // 更新
@@ -371,8 +414,17 @@ public class BossEnemy : EnemyBase
     public void BiteAttack()
     {
         Debug.Log("ボスの「かみつき」処理実行！");
+
         if (biteHitbox != null)
         {
+            // 攻撃前の予測表示
+            if (bossAttackWarning != null)
+            {
+                bossAttackWarning.ShowBiteWarning(
+                    biteHitbox.StartDelay
+                );
+            }
+
             biteHitbox.TriggerAttack();
         }
     }
@@ -381,8 +433,17 @@ public class BossEnemy : EnemyBase
     public void ClawAttack()
     {
         Debug.Log("ボスの「クロー」処理実行！");
+
         if (clawHitbox != null)
         {
+            // 攻撃前の予測表示
+            if (bossAttackWarning != null)
+            {
+                bossAttackWarning.ShowClawWarning(
+                    clawHitbox.StartDelay
+                );
+            }
+
             clawHitbox.TriggerAttack();
         }
     }
@@ -391,8 +452,18 @@ public class BossEnemy : EnemyBase
     public void TailAttack()
     {
         Debug.Log("ボスの「しっぽ回転」処理実行！");
+
         if (tailHitbox != null)
         {
+            // 攻撃前の予測表示
+            if (bossAttackWarning != null)
+            {
+                bossAttackWarning.ShowTailWarning(
+                    tailHitbox.StartDelay
+                );
+            }
+
+            // 既存の攻撃処理
             tailHitbox.TriggerAttack();
         }
     }
@@ -401,6 +472,13 @@ public class BossEnemy : EnemyBase
     public void BreathAttack()
     {
         Debug.Log("ボスの「ブレス」予備動作スタート！");
+
+        // 攻撃前の予測表示
+        if (bossAttackWarning != null)
+        {
+            bossAttackWarning.ShowBreathWarning(breathDelay);
+        }
+
         StartCoroutine(ShootFireballAfterDelay(breathDelay));
     }
 
@@ -419,7 +497,21 @@ public class BossEnemy : EnemyBase
     // Shot攻撃の処理
     public void ShotAttack()
     {
-        Debug.Log("ボスの「Shot」処理実行！");
+        Debug.Log("ボスの「Shot」予備動作スタート！");
+
+        // 攻撃前の予測表示
+        if (bossAttackWarning != null)
+        {
+            bossAttackWarning.ShowShotWarning(shotDelay);
+        }
+
+        StartCoroutine(ShootShotAfterDelay(shotDelay));
+    }
+
+    // 溜めが終わった瞬間にShotの弾を生み出す
+    private System.Collections.IEnumerator ShootShotAfterDelay(float delay)
+    {
+        yield return new WaitForSeconds(delay);
 
         if (shotPrefab != null && shotPoint != null)
         {
@@ -432,12 +524,40 @@ public class BossEnemy : EnemyBase
         }
     }
 
+    // ビーム攻撃の処理
+    public void BeamAttack()
+    {
+        Debug.Log("ボスの「ビーム」処理実行！");
+
+        if (beamHitbox != null)
+        {
+            // 攻撃前の予測表示
+            if (bossAttackWarning != null)
+            {
+                bossAttackWarning.ShowBeamWarning(
+                    beamHitbox.StartDelay
+                );
+            }
+
+            beamHitbox.TriggerAttack();
+        }
+    }
+
     // 突進の処理
     public void RushAttack()
     {
         Debug.Log("ボスの「突進」処理実行！");
+
         if (rushHitbox != null)
         {
+            // 攻撃前の予測表示
+            if (bossAttackWarning != null)
+            {
+                bossAttackWarning.ShowRushWarning(
+                    rushHitbox.StartDelay
+                );
+            }
+
             rushHitbox.TriggerAttack();
         }
     }
@@ -485,7 +605,19 @@ public class BossEnemy : EnemyBase
                 return;
             }
 
-            anim.SetTrigger(triggerName);
+            // FusionのStateAuthorityからアニメーションを同期する
+            if (networkAnim != null && networkObject != null)
+            {
+                if (networkObject.HasStateAuthority)
+                {
+                    networkAnim.SetTrigger(triggerName);
+                }
+            }
+            else
+            {
+                // NetworkMecanimAnimatorが存在しない場合の通常再生
+                anim.SetTrigger(triggerName);
+            }
         }
     }
 

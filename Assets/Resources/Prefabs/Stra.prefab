@@ -248,6 +248,56 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2238535395447988608}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2916781810453761756
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3381697177043141912}
+  - component: {fileID: 5933295535097147627}
+  m_Layer: 0
+  m_Name: LaserShotsEffectPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3381697177043141912
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2916781810453761756}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 0, y: -0.0264, z: 0}
+  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 115188915469559312}
+  m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
+--- !u!114 &5933295535097147627
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2916781810453761756}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35d396bcb8480c24eb784eebe6096a99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Effekseer::Effekseer.EffekseerEmitter
+  TimingOfUpdate: 0
+  EmitterScale: 0
+  TimeScale: 0
+  effectAsset: {fileID: 11400000, guid: cc9f787cc757c7e4691aa7d85948d089, type: 2}
+  playOnStart: 0
+  isLooping: 0
 --- !u!1 &5149107939789894697
 GameObject:
   m_ObjectHideFlags: 0
@@ -928,6 +978,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: bb2980900b5b79c499b0b7e76855c9f3, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5131851794257022447}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: bb2980900b5b79c499b0b7e76855c9f3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3381697177043141912}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bb2980900b5b79c499b0b7e76855c9f3, type: 3}
       insertIndex: -1
@@ -1004,3 +1057,4 @@ MonoBehaviour:
   - {fileID: 3737277104998801980}
   - {fileID: 4611995911784881601}
   - {fileID: 5122074001592620645}
+  - {fileID: 5933295535097147627}
