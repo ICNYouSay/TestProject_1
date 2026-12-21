@@ -13,6 +13,8 @@ public class RushState : EnemyState
         BossEnemy boss = enemy as BossEnemy;
         if (boss != null)
         {
+            MessageWindowManager.Instance.ShowBossMessage("“ËiUŒ‚I");
+
             boss.StopMove();
             boss.ResetAttackTimer();
             rushTimer = 0f;

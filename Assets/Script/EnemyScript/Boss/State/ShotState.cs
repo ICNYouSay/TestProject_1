@@ -8,6 +8,8 @@ public class ShotState : EnemyState
         BossEnemy boss = enemy as BossEnemy;
         if (boss != null)
         {
+            MessageWindowManager.Instance.ShowBossMessage("ショット！");
+
             boss.StopMove();
             boss.ResetAttackTimer();
 

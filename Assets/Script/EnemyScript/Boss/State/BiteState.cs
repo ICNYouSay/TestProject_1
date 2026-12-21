@@ -8,6 +8,8 @@ public class BiteState : EnemyState
         BossEnemy boss = enemy as BossEnemy;
         if (boss != null)
         {
+            MessageWindowManager.Instance.ShowBossMessage("‚©‚İ‚Â‚«UŒ‚I");
+
             boss.StopMove();
             boss.ResetAttackTimer();
 

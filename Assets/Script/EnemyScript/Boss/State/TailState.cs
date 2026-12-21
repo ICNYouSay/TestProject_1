@@ -8,6 +8,8 @@ public class TailState : EnemyState
         BossEnemy boss = enemy as BossEnemy;
         if (boss != null)
         {
+            MessageWindowManager.Instance.ShowBossMessage("‰ñ“]UŒ‚I");
+
             boss.StopMove();
             boss.ResetAttackTimer();
 
