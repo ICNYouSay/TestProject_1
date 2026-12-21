@@ -8,6 +8,8 @@ public class BreathState : EnemyState
         BossEnemy boss = enemy as BossEnemy;
         if (boss != null)
         {
+            MessageWindowManager.Instance.ShowBossMessage("ƒuƒŒƒXI");
+
             boss.StopMove();
             boss.ResetAttackTimer();
 

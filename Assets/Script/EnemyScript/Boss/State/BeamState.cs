@@ -8,6 +8,8 @@ public class BeamState : EnemyState
         BossEnemy boss = enemy as BossEnemy;
         if (boss != null)
         {
+            MessageWindowManager.Instance.ShowBossMessage("ƒr[ƒ€I");
+
             boss.StopMove();
             boss.ResetAttackTimer();
 

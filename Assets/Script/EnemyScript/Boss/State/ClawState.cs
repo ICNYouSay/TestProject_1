@@ -8,6 +8,8 @@ public class ClawState : EnemyState
         BossEnemy boss = enemy as BossEnemy;
         if (boss != null)
         {
+            MessageWindowManager.Instance.ShowBossMessage("í‹çUåÇÅI");
+
             boss.StopMove();
             boss.ResetAttackTimer();
 
