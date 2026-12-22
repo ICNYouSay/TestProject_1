@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 public class PlayerSetup : NetworkBehaviour
 {
-    [SerializeField] private CharacterData[] allCharacterData;  // 全キャラのデータを入れておくs
+    [SerializeField] private CharacterData[] allCharacterData;  // 全キャラのデータを入れておく
     [SerializeField] private AbilityList abilityList;           // 全アビのデータを入れておく
     [SerializeField] private Transform modelContainer;          // 見た目モデルを配置する親オブジェクト
 

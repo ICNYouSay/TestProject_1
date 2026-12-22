@@ -1395,6 +1395,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 573708653}
+  - component: {fileID: 573708654}
+  - component: {fileID: 573708655}
   m_Layer: 0
   m_Name: AbilityChoiceUI
   m_TagString: Untagged
@@ -1440,6 +1442,7 @@ MonoBehaviour:
   - {fileID: 677188838}
   - {fileID: 1611114549}
   - {fileID: 413064023}
+  abilityList: {fileID: 11400000, guid: 2c14c3b150f95c74bb4f7fc8e9abc16b, type: 2}
 --- !u!114 &573708655
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1654,7 +1657,8 @@ Transform:
   m_LocalPosition: {x: 0.03650761, y: 0, z: 38.3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 848517889}
   m_Father: {fileID: 1874011459}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &599352932
@@ -1861,7 +1865,6 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2125253622}
   - {fileID: 1506498701}
   - {fileID: 193850226}
   - {fileID: 1121282260}

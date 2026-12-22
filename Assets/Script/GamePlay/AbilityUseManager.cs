@@ -1,15 +1,21 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class AbilityUseManager : MonoBehaviour
 {
 	[Header("アビ枠")]
 	public GameObject[] AbilityButton;
+    [SerializeField] private AbilityList abilityList;           // 全アビのデータを入れておく
 
 
-	// Start is called once before the first execution of Update after the MonoBehaviour is created
-	void Start()
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
 	{
 		CloseAbilityUseMenu();
+        for (int i = 0; i < AbilityButton.Length; i++)
+        {
+            AbilityButton[i].GetComponent<Image>().sprite = abilityList.abilities[GameData.EquippedAbilities[i]].abilityIcon;
+        }
     }
 
 	// Update is called once per frame
