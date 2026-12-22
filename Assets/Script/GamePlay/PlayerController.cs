@@ -1,3 +1,4 @@
+
 using Fusion;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -16,7 +17,7 @@ public class PlayerController : NetworkBehaviour
     private Animator anim;
 
     private NetworkCharacterController _ncc;
-    private ICharacterLogic _currentLogic; // 現在のキャラロジック
+    private ICharacterLogic _currentLogic;
 
     private bool normalAttackInput = false;
     private bool uniqueSkillAInput = false;
@@ -27,13 +28,15 @@ public class PlayerController : NetworkBehaviour
     private Gamepad gamepad;
 
     // 行動速度バフ用変数
-    private float originalMoveSpeed;             // 元の移動速度
-    private float originalAnimatorSpeed = 1.0f;  // 元のアニメーション速度
+    private float originalMoveSpeed;
+    private float originalAnimatorSpeed = 1.0f;
 
     // 攻撃判定の速度バフ用変数
-    private SkillHitbox[] skillHitboxes; // プレイヤーの攻撃判定を管理
+    private SkillHitbox[] skillHitboxes;
 
-    private bool AbilityMenuOpen = false; // アビリティメニューが開いているかどうかのフラグ
+    private bool AbilityMenuOpen = false;
+
+    private bool isCharacterInitialized = false;
 
     void Start()
     {
@@ -44,41 +47,63 @@ public class PlayerController : NetworkBehaviour
         playerSetup = GetComponent<PlayerSetup>();
         controller = GetComponent<CharacterController>();
 
-        // 子だけでなく、自分自身や親からAnimatorを探す
-        anim = GetComponentInChildren<Animator>();
-        if (anim == null) anim = GetComponent<Animator>();
-        if (anim == null) anim = GetComponentInParent<Animator>();
-        if (anim == null) anim = transform.root.GetComponentInChildren<Animator>();
-
         _ncc = GetComponent<NetworkCharacterController>();
 
         // 元の速度を保存
         originalMoveSpeed = moveSpeed;
-        originalAnimatorSpeed = anim != null ? anim.speed : 1.0f;
+    }
+
+    // PlayerSetupからモデル生成後に呼び出される初期化処理
+    public void InitializeCharacter(int characterID, Animator modelAnimator)
+    {
+        if (isCharacterInitialized)
+            return;
+
+        anim = modelAnimator;
+
+        if (anim == null)
+        {
+            Debug.LogError("[PlayerController] Animatorが取得できません！");
+            return;
+        }
+
+        // 元のアニメーション速度を保存
+        originalAnimatorSpeed = anim.speed;
 
         // 攻撃判定を取得
         skillHitboxes = GetComponentsInChildren<SkillHitbox>(true);
 
         // キャラIDに応じてロジッククラスを生成してセットする
-        switch (playerSetup.SelectedCharacterID)
+        switch (characterID)
         {
             case 0:
                 _currentLogic = new CailLogic();
                 _currentLogic.Initialize(GetComponentInChildren<Cail_Animation>());
                 break;
+
             case 1:
                 _currentLogic = new MichaelLogic();
                 _currentLogic.Initialize(GetComponentInChildren<Michael_Animation>());
                 break;
+
             case 2:
                 _currentLogic = new StraLogic();
                 _currentLogic.Initialize(GetComponentInChildren<Stra_Animation>());
                 break;
+
             case 3:
                 _currentLogic = new RapcaLogic();
                 _currentLogic.Initialize(GetComponentInChildren<Rapca_Animation>());
                 break;
+
+            default:
+                Debug.LogError("[PlayerController] 不正なキャラクターIDです！ ID：" + characterID);
+                return;
         }
+
+        isCharacterInitialized = true;
+
+        Debug.Log("[PlayerController] キャラクター初期化完了！ ID：" + characterID);
     }
 
     // ネットワーク同期された行動速度倍率を反映
@@ -159,7 +184,7 @@ public class PlayerController : NetworkBehaviour
 
             if (AbilityMenuOpen)
             {
-                GameObject.Find("AbilityChoiceUI").GetComponent<AbilityUseManager>().UpdateCursor(new Vector2(0,0));
+                GameObject.Find("AbilityChoiceUI").GetComponent<AbilityUseManager>().UpdateCursor(new Vector2(0, 0));
             }
 
             if (Input.GetKeyDown(KeyCode.E))
@@ -239,6 +264,9 @@ public class PlayerController : NetworkBehaviour
     {
         // 入力権限がない場合は処理しない
         if (!Object.HasInputAuthority) return;
+
+        // モデルの初期化が完了していない場合は処理しない
+        if (!isCharacterInitialized) return;
 
         // 特殊スキルA
         if (uniqueSkillAInput)
