@@ -1,3 +1,4 @@
+
 using Fusion;
 using UnityEngine;
 
@@ -10,6 +11,8 @@ public class RapcaLogic : ICharacterLogic
     public SkillHitbox skillBHitbox;       // 特殊技B
     public SkillHitbox normalAttackHitbox; // 通常攻撃
     private PlayerStatus playerStatus;     // プレイヤーのステータス管理
+
+    private PlayerController playerController;
 
     // 通常攻撃（3段コンボ）用変数
     private int comboStep = 0;
@@ -27,6 +30,8 @@ public class RapcaLogic : ICharacterLogic
         // アニメーションがついているモデルの子供からSkillHitboxを自動取得する
         if (anim != null)
         {
+            playerController = anim.transform.root.GetComponent<PlayerController>();
+
             _animator = anim.GetComponent<Animator>();
             if (_animator == null) _animator = anim.GetComponentInChildren<Animator>();
             if (_animator == null) _animator = anim.transform.root.GetComponentInChildren<Animator>();
@@ -76,6 +81,9 @@ public class RapcaLogic : ICharacterLogic
             _animator.SetTrigger("Attack");
         }
 
+        // 再生した段数を保存（3段目ではcomboStepを0に戻すため）
+        int playedComboStep = comboStep;
+
         // 段数に応じたアニメーションと当たり判定を直接再生する
         switch (comboStep)
         {
@@ -106,6 +114,9 @@ public class RapcaLogic : ICharacterLogic
         {
             _animator.SetBool("CanWalk", true);
         }
+
+        // 通常攻撃の段数をネットワークに通知
+        playerController?.NotifyRapcaNormalAttackAnimation(playedComboStep);
     }
 
     // 特殊技Aの処理

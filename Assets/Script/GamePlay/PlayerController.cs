@@ -89,6 +89,27 @@ public class PlayerController : NetworkBehaviour
 
     private int lastStraSkillAnimationSequence = 0;
 
+    // ラピカの通常攻撃アニメーション同期用
+    [Networked]
+    public int RapcaNormalAttackSequence { get; set; }
+
+    [Networked]
+    public int RapcaNormalAttackComboStep { get; set; }
+
+    private int lastRapcaNormalAttackSequence = 0;
+    private Rapca_Animation rapcaAnimation;
+
+    // ラピカのスキルアニメーション同期用
+    // 1: TimeMagic
+    // 2: Hope
+    [Networked]
+    public int RapcaSkillAnimationSequence { get; set; }
+
+    [Networked]
+    public int RapcaSkillAnimationState { get; set; }
+
+    private int lastRapcaSkillAnimationSequence = 0;
+
     // 自分のプレイヤーかどうか
     public bool IsLocalPlayer
     {
@@ -116,6 +137,8 @@ public class PlayerController : NetworkBehaviour
         lastNormalAttackSequence = NormalAttackSequence;
         lastStraNormalAttackSequence = StraNormalAttackSequence;
         lastStraSkillAnimationSequence = StraSkillAnimationSequence;
+        lastRapcaNormalAttackSequence = RapcaNormalAttackSequence;
+        lastRapcaSkillAnimationSequence = RapcaSkillAnimationSequence;
     }
 
     // PlayerSetupからモデル生成後に呼び出される初期化処理
@@ -147,7 +170,6 @@ public class PlayerController : NetworkBehaviour
                 _currentLogic = new CailLogic();
                 _currentLogic.Initialize(cailAnimation);
 
-                // 初期化後に現在のスキル状態を反映できるようにする
                 lastCailSkillAnimationState = -1;
                 break;
 
@@ -157,7 +179,6 @@ public class PlayerController : NetworkBehaviour
                 _currentLogic = new MichaelLogic();
                 _currentLogic.Initialize(michaelAnimation);
 
-                // 初期化後に現在のスキル状態を反映できるようにする
                 lastMichaelSkillAnimationState = -1;
                 break;
 
@@ -172,8 +193,13 @@ public class PlayerController : NetworkBehaviour
                 break;
 
             case 3:
+                rapcaAnimation = GetComponentInChildren<Rapca_Animation>();
+
                 _currentLogic = new RapcaLogic();
-                _currentLogic.Initialize(GetComponentInChildren<Rapca_Animation>());
+                _currentLogic.Initialize(rapcaAnimation);
+
+                lastRapcaNormalAttackSequence = RapcaNormalAttackSequence;
+                lastRapcaSkillAnimationSequence = RapcaSkillAnimationSequence;
                 break;
 
             default:
@@ -298,7 +324,6 @@ public class PlayerController : NetworkBehaviour
         {
             lastNormalAttackSequence = NormalAttackSequence;
 
-            // 自分の画面では既に各Logic側で再生している
             if (!Object.HasInputAuthority)
             {
                 anim.ResetTrigger("Attack");
@@ -363,6 +388,34 @@ public class PlayerController : NetworkBehaviour
                 Debug.Log("[PlayerController] 他プレイヤーのストラスキルを再生！ State=" + StraSkillAnimationState);
             }
         }
+
+        // ラピカの通常攻撃アニメーション同期
+        if (rapcaAnimation != null &&
+            lastRapcaNormalAttackSequence != RapcaNormalAttackSequence)
+        {
+            lastRapcaNormalAttackSequence = RapcaNormalAttackSequence;
+
+            if (!Object.HasInputAuthority)
+            {
+                rapcaAnimation.ApplyNetworkNormalAttack(RapcaNormalAttackComboStep);
+
+                Debug.Log("[PlayerController] 他プレイヤーのラピカ通常攻撃を再生！ ComboStep=" + RapcaNormalAttackComboStep);
+            }
+        }
+
+        // ラピカのスキルアニメーション同期
+        if (rapcaAnimation != null &&
+            lastRapcaSkillAnimationSequence != RapcaSkillAnimationSequence)
+        {
+            lastRapcaSkillAnimationSequence = RapcaSkillAnimationSequence;
+
+            if (!Object.HasInputAuthority)
+            {
+                rapcaAnimation.ApplyNetworkSkillState(RapcaSkillAnimationState);
+
+                Debug.Log("[PlayerController] 他プレイヤーのラピカスキルを再生！ State=" + RapcaSkillAnimationState);
+            }
+        }
     }
 
     // カイルのスキルアニメーション状態をネットワークに通知
@@ -421,6 +474,36 @@ public class PlayerController : NetworkBehaviour
         StraSkillAnimationSequence++;
 
         Debug.Log("[PlayerController] ストラスキル同期 State=" + state);
+    }
+
+    // ラピカの通常攻撃アニメーションをネットワークに通知
+    public void NotifyRapcaNormalAttackAnimation(int comboStep)
+    {
+        if (Object == null || !Object.HasStateAuthority)
+        {
+            Debug.LogWarning("[PlayerController] StateAuthorityがないためラピカ通常攻撃を通知できません");
+            return;
+        }
+
+        RapcaNormalAttackComboStep = comboStep;
+        RapcaNormalAttackSequence++;
+
+        Debug.Log("[PlayerController] ラピカ通常攻撃同期！ ComboStep=" + comboStep);
+    }
+
+    // ラピカのスキルアニメーションをネットワークに通知
+    public void NotifyRapcaSkillAnimation(int state)
+    {
+        if (Object == null || !Object.HasStateAuthority)
+        {
+            Debug.LogWarning("[PlayerController] StateAuthorityがないためラピカスキルを通知できません");
+            return;
+        }
+
+        RapcaSkillAnimationState = state;
+        RapcaSkillAnimationSequence++;
+
+        Debug.Log("[PlayerController] ラピカスキル同期 State=" + state);
     }
 
     public void PlayerWalk()
