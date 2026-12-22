@@ -190,7 +190,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &3340915954509581742
 RectTransform:
   m_ObjectHideFlags: 0
@@ -198,7 +198,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9023647505411376124}
-  m_LocalRotation: {x: -0.0018293085, y: 0.9850638, z: 0.17186087, w: 0.010485141}
+  m_LocalRotation: {x: 0.002714976, y: 0.99668026, z: -0.07223441, w: 0.037460864}
   m_LocalPosition: {x: 0, y: 0, z: -0.038}
   m_LocalScale: {x: 0.01, y: 0.01, z: 0.01}
   m_ConstrainProportionsScale: 0
@@ -370,6 +370,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 82fa0b92d8aa169498b16977f4e0af4d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1169644545183294283}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 82fa0b92d8aa169498b16977f4e0af4d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5379693051804244225}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 82fa0b92d8aa169498b16977f4e0af4d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4780873251062375384}
   m_SourcePrefab: {fileID: 100100000, guid: 82fa0b92d8aa169498b16977f4e0af4d, type: 3}
 --- !u!4 &7003600215113001543 stripped
 Transform:
@@ -416,13 +422,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7fdbe233ab5bb84418ccaa3637eb8de0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyStatus
-  maxHP: 500
-  currentHP: 0
+  initialMaxHP: 500
   baseDefence: 10
   baseAttack: 20
   givePower: 100
   experience: 50
   buffManager: {fileID: 0}
+  _MaxHP: 0
+  _CurrentHP: 0
 --- !u!114 &3252090283269493728
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -457,6 +464,7 @@ MonoBehaviour:
   - {fileID: 8343190225383791660}
   - {fileID: 4328636471253343573}
   - {fileID: -7659711751379311715}
+  - {fileID: 4780873251062375384}
   ForceRemoteRenderTimeframe: 0
 --- !u!143 &8395625759040966929
 CharacterController:
@@ -534,12 +542,52 @@ MonoBehaviour:
   enemyHitbox: {fileID: 5090952250858328360}
   networkCC: {fileID: 8343190225383791660}
   animator: {fileID: 0}
-  idleAnimationName: Idol
-  walkAnimationName: walk
+  networkMecanimAnimator: {fileID: 0}
+  isMovingParameterName: IsMoving
   attackTriggerName: Attack
   detectionRange: 8
   chaseLimit: 6
   attackDuration: 0.67
+--- !u!95 &5379693051804244225
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7672473388129497341}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 66713f3b4e5e087438ce42ed58af7139, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &4780873251062375384
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7672473388129497341}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 506319458, guid: e725a070cec140c4caffb81624c8c787, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Fusion.Runtime.dll::Fusion.NetworkMecanimAnimator
+  Animator: {fileID: 5379693051804244225}
+  ApplyTiming: 2
+  SyncSettings: 79
+  StateHashes: 0000000015b524dc47ef5bf5557a918d0720eea43b2dc0477883f344
+  TriggerHashes: 000000000d286c40
+  TotalWords: 1
 --- !u!1001 &8572644017183511391
 PrefabInstance:
   m_ObjectHideFlags: 0

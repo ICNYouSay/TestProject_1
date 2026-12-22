@@ -14,10 +14,10 @@ public class GoblinEnemy : SoldierEnemy
     private Animator animator;
 
     [SerializeField]
-    private string idleAnimationName = "Idol";
+    private NetworkMecanimAnimator networkMecanimAnimator;
 
     [SerializeField]
-    private string walkAnimationName = "walk";
+    private string isMovingParameterName = "IsMoving";
 
     [SerializeField]
     private string attackTriggerName = "Attack";
@@ -60,6 +60,10 @@ public class GoblinEnemy : SoldierEnemy
 
         if (animator == null)
             animator = GetComponentInChildren<Animator>();
+
+        if (networkMecanimAnimator == null)
+            networkMecanimAnimator =
+                GetComponent<NetworkMecanimAnimator>();
 
         // ゴブリン専用Stateを生成
         idleState = new GoblinIdleState();
@@ -185,6 +189,9 @@ public class GoblinEnemy : SoldierEnemy
         if (direction.sqrMagnitude > 1f)
             direction.Normalize();
 
+        // 移動中かどうかをAnimatorに反映
+        SetMovingAnimation(direction.sqrMagnitude > 0.001f);
+
         networkCC.Move(direction);
     }
 
@@ -230,25 +237,47 @@ public class GoblinEnemy : SoldierEnemy
         attackFinished = true;
     }
 
+    //=================================
     // アニメーション
+    //=================================
+
+    // 移動状態をAnimatorに反映
+    private void SetMovingAnimation(bool isMoving)
+    {
+        if (animator != null)
+        {
+            animator.SetBool(
+                isMovingParameterName,
+                isMoving
+            );
+        }
+    }
+
+    // 待機アニメーション
     public override void PlayIdleAnimation()
     {
-        if (animator != null)
-            animator.Play(idleAnimationName);
+        SetMovingAnimation(false);
     }
 
+    // 歩行アニメーション
     public void PlayWalkAnimation()
     {
-        if (animator != null)
-            animator.Play(walkAnimationName);
+        SetMovingAnimation(true);
     }
 
+    // 攻撃アニメーション
     public override void PlayAttackAnimation()
     {
         if (animator != null)
         {
             animator.ResetTrigger(attackTriggerName);
             animator.SetTrigger(attackTriggerName);
+        }
+
+        if (networkMecanimAnimator != null)
+        {
+            // Fusion経由でも同期させる
+            networkMecanimAnimator.SetTrigger(attackTriggerName);
         }
     }
 }

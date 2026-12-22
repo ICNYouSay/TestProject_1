@@ -1,8 +1,9 @@
 fileFormatVersion: 2
-guid: 290539cf5cc309645a0d076ff813d1ef
-NativeFormatImporter:
+guid: 1e550359a42f2cc47922466959276cf4
+labels:
+- FusionPrefab
+PrefabImporter:
   externalObjects: {}
-  mainObjectFileID: 9100000
   userData: 
   assetBundleName: 
   assetBundleVariant: 

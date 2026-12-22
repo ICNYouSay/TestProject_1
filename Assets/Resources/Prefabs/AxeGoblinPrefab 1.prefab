@@ -290,6 +290,8 @@ GameObject:
   - component: {fileID: 930068314419290531}
   - component: {fileID: 2205953437067530626}
   - component: {fileID: 8453204949821630687}
+  - component: {fileID: 2107372936295359758}
+  - component: {fileID: -3724149537178833719}
   m_Layer: 0
   m_Name: AxeGoblinPrefab 1
   m_TagString: Enemy
@@ -368,13 +370,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7fdbe233ab5bb84418ccaa3637eb8de0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyStatus
-  maxHP: 500
-  currentHP: 0
+  initialMaxHP: 500
   baseDefence: 10
   baseAttack: 20
   givePower: 100
   experience: 50
   buffManager: {fileID: 0}
+  _MaxHP: 0
+  _CurrentHP: 0
 --- !u!114 &2205953437067530626
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -397,8 +400,8 @@ Animator:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6312791935520043183}
   m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 290539cf5cc309645a0d076ff813d1ef, type: 2}
+  m_Avatar: {fileID: 9000000, guid: 7a994a02710e00e4db2d472bcc0901cb, type: 3}
+  m_Controller: {fileID: 9100000, guid: 66713f3b4e5e087438ce42ed58af7139, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -410,6 +413,45 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &2107372936295359758
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6312791935520043183}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 506319458, guid: e725a070cec140c4caffb81624c8c787, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Fusion.Runtime.dll::Fusion.NetworkMecanimAnimator
+  Animator: {fileID: 8453204949821630687}
+  ApplyTiming: 2
+  SyncSettings: 79
+  StateHashes: 0000000015b524dc47ef5bf5557a918d0720eea43b2dc0477883f344
+  TriggerHashes: 000000000d286c40
+  TotalWords: 1
+--- !u!114 &-3724149537178833719
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6312791935520043183}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -1552182283, guid: e725a070cec140c4caffb81624c8c787, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Fusion.Runtime.dll::Fusion.NetworkObject
+  SortKey: 456782039
+  SendPriority: 1
+  EnableInterpolation: 1
+  Flags: 262146
+  NestedObjects: []
+  NetworkedBehaviours:
+  - {fileID: 930068314419290531}
+  - {fileID: 2107372936295359758}
+  ForceRemoteRenderTimeframe: 0
 --- !u!1 &6859973337525819159
 GameObject:
   m_ObjectHideFlags: 0
