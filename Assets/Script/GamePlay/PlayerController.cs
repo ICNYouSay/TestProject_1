@@ -289,11 +289,19 @@ public class PlayerController : NetworkBehaviour
         }
 
         // 通常移動（AnimatorのCanWalkパラメータがある場合のみ制御）
-        if (anim != null && anim.GetBool("CanWalk") == true)
+        if (anim != null)
         {
-            PlayerWalk();
+            if (anim.GetBool("CanWalk"))
+            {
+                PlayerWalk();
+            }
+            else
+            {
+                anim.SetBool("isWalking", false);
+                _currentLogic?.Move(_ncc, Vector3.zero);
+            }
         }
-        else if (anim == null)
+        else
         {
             PlayerWalk();
         }
