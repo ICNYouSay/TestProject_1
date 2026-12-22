@@ -115,6 +115,47 @@ public class CameraController : MonoBehaviour
 
 	public void UpdateForGamePad(Vector2 rightStick)
 	{
+        if (!isPlayerCamera)
+            return;
 
-	}
+        // ターゲットまたはVirtualCameraが設定されていなければ何もしない
+        if (target == null || virtualCamera == null)
+            return;
+
+        //--------------------------------------------------
+        // マウスの左右入力を取得
+        //--------------------------------------------------
+        yaw += rightStick.x * mouseSensitivity * Time.deltaTime;
+
+        //--------------------------------------------------
+        // カメラの回転を作成
+        // Y軸のみ回転させる
+        //--------------------------------------------------
+        Quaternion rotation = Quaternion.Euler(0f, yaw, 0f);
+
+        //--------------------------------------------------
+        // CameraTargetを中心とした注視位置を計算
+        //--------------------------------------------------
+        Vector3 lookPoint = target.position + Vector3.up * height;
+
+        //--------------------------------------------------
+        // カメラをプレイヤーの後方へ配置
+        //--------------------------------------------------
+        Vector3 desiredPosition =
+            lookPoint + rotation * new Vector3(0f, 0f, -distance);
+
+        //--------------------------------------------------
+        // カメラ位置を滑らかに移動
+        //--------------------------------------------------
+        virtualCamera.transform.position =
+            Vector3.Lerp(
+                virtualCamera.transform.position,
+                desiredPosition,
+                followSpeed * Time.deltaTime);
+
+        //--------------------------------------------------
+        // カメラをプレイヤーへ向ける
+        //--------------------------------------------------
+        virtualCamera.transform.LookAt(lookPoint);
+    }
 }
