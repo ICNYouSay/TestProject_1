@@ -38,6 +38,12 @@ public class PlayerController : NetworkBehaviour
 
     private bool isCharacterInitialized = false;
 
+    // 通常攻撃アニメーション同期用
+    [Networked]
+    public int NormalAttackSequence { get; set; }
+
+    private int lastNormalAttackSequence = 0;
+
     void Start()
     {
     }
@@ -51,6 +57,9 @@ public class PlayerController : NetworkBehaviour
 
         // 元の速度を保存
         originalMoveSpeed = moveSpeed;
+
+        // 初期の攻撃回数を記録
+        lastNormalAttackSequence = NormalAttackSequence;
     }
 
     // PlayerSetupからモデル生成後に呼び出される初期化処理
@@ -140,7 +149,6 @@ public class PlayerController : NetworkBehaviour
 
         if (gamepad != null)
         {
-
             if (gamepad.leftShoulder.wasPressedThisFrame)
             {
                 AbilityMenuOpen = true;
@@ -208,6 +216,29 @@ public class PlayerController : NetworkBehaviour
         }
     }
 
+    // ネットワーク同期された通常攻撃を各画面で再生
+    public override void Render()
+    {
+        if (!isCharacterInitialized || anim == null)
+            return;
+
+        // 攻撃回数に変化がなければ何もしない
+        if (lastNormalAttackSequence == NormalAttackSequence)
+            return;
+
+        lastNormalAttackSequence = NormalAttackSequence;
+
+        // 自分の画面では既にCailLogic側で再生している
+        if (Object.HasInputAuthority)
+            return;
+
+        // 他プレイヤーの通常攻撃を再生
+        anim.ResetTrigger("Attack");
+        anim.SetTrigger("Attack");
+
+        Debug.Log("[PlayerController] 他プレイヤーの通常攻撃を再生！");
+    }
+
     public void PlayerWalk()
     {
         float moveX = 0.0f;
@@ -270,7 +301,8 @@ public class PlayerController : NetworkBehaviour
         // 入力権限がない場合は処理しない
         if (!Object.HasInputAuthority) return;
 
-        Debug.Log($"[AnimationAuthority] Input={Object.HasInputAuthority}, " +$"State={Object.HasStateAuthority}");
+        Debug.Log($"[AnimationAuthority] Input={Object.HasInputAuthority}, " +
+                  $"State={Object.HasStateAuthority}");
 
         // モデルの初期化が完了していない場合は処理しない
         if (!isCharacterInitialized) return;
@@ -318,5 +350,19 @@ public class PlayerController : NetworkBehaviour
         {
             transform.position = new Vector3(0, 5, 0);
         }
+    }
+
+    // 通常攻撃が成立したとき、ネットワーク上の攻撃回数を更新
+    public void NotifyNormalAttackAnimation()
+    {
+        if (Object == null || !Object.HasStateAuthority)
+        {
+            Debug.LogWarning("[PlayerController] StateAuthorityがないため攻撃通知できません");
+            return;
+        }
+
+        NormalAttackSequence++;
+
+        Debug.Log($"[PlayerController] 通常攻撃通知！ Sequence={NormalAttackSequence}");
     }
 }
