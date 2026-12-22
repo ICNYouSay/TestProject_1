@@ -44,6 +44,28 @@ public class PlayerController : NetworkBehaviour
 
     private int lastNormalAttackSequence = 0;
 
+    // カイルのスキルアニメーション同期用
+    // 0: 通常状態
+    // 1: グングニル準備
+    // 2: グングニルジャンプ
+    // 3: ワイバーン準備
+    // 4: ワイバーンジャンプ
+    [Networked]
+    public int CailSkillAnimationState { get; set; }
+
+    private int lastCailSkillAnimationState = -1;
+
+    private Cail_Animation cailAnimation;
+
+    // 自分のプレイヤーかどうか
+    public bool IsLocalPlayer
+    {
+        get
+        {
+            return Object != null && Object.HasInputAuthority;
+        }
+    }
+
     void Start()
     {
     }
@@ -86,8 +108,13 @@ public class PlayerController : NetworkBehaviour
         switch (characterID)
         {
             case 0:
+                cailAnimation = GetComponentInChildren<Cail_Animation>();
+
                 _currentLogic = new CailLogic();
-                _currentLogic.Initialize(GetComponentInChildren<Cail_Animation>());
+                _currentLogic.Initialize(cailAnimation);
+
+                // 初期化後に現在のスキル状態を反映できるようにする
+                lastCailSkillAnimationState = -1;
                 break;
 
             case 1:
@@ -216,27 +243,55 @@ public class PlayerController : NetworkBehaviour
         }
     }
 
-    // ネットワーク同期された通常攻撃を各画面で再生
+    // ネットワーク同期されたアニメーションを各画面で再生
     public override void Render()
     {
         if (!isCharacterInitialized || anim == null)
             return;
 
-        // 攻撃回数に変化がなければ何もしない
-        if (lastNormalAttackSequence == NormalAttackSequence)
+        // 通常攻撃の同期
+        if (lastNormalAttackSequence != NormalAttackSequence)
+        {
+            lastNormalAttackSequence = NormalAttackSequence;
+
+            // 自分の画面では既にCailLogic側で再生している
+            if (!Object.HasInputAuthority)
+            {
+                anim.ResetTrigger("Attack");
+                anim.SetTrigger("Attack");
+
+                Debug.Log("[PlayerController] 他プレイヤーの通常攻撃を再生！");
+            }
+        }
+
+        // カイルのスキルアニメーション同期
+        if (cailAnimation != null &&
+            lastCailSkillAnimationState != CailSkillAnimationState)
+        {
+            lastCailSkillAnimationState = CailSkillAnimationState;
+
+            // 自分の画面では既にCail_Animation側で再生している
+            if (!Object.HasInputAuthority)
+            {
+                cailAnimation.ApplyNetworkSkillState(CailSkillAnimationState);
+
+                Debug.Log("[PlayerController] 他プレイヤーのカイルスキルを再生！ State=" + CailSkillAnimationState);
+            }
+        }
+    }
+
+    // カイルのスキルアニメーション状態をネットワークに通知
+    public void NotifyCailSkillAnimation(int state)
+    {
+        if (Object == null || !Object.HasStateAuthority)
+        {
+            Debug.LogWarning("[PlayerController] StateAuthorityがないためスキル通知できません");
             return;
+        }
 
-        lastNormalAttackSequence = NormalAttackSequence;
+        CailSkillAnimationState = state;
 
-        // 自分の画面では既にCailLogic側で再生している
-        if (Object.HasInputAuthority)
-            return;
-
-        // 他プレイヤーの通常攻撃を再生
-        anim.ResetTrigger("Attack");
-        anim.SetTrigger("Attack");
-
-        Debug.Log("[PlayerController] 他プレイヤーの通常攻撃を再生！");
+        Debug.Log("[PlayerController] カイルスキル同期 State=" + state);
     }
 
     public void PlayerWalk()
