@@ -6,418 +6,418 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(CharacterController))]
 public class PlayerController : NetworkBehaviour
 {
-    [Header("移動設定")]
-    public float moveSpeed = 5.0f;
-    public float turnSpeed = 10.0f;
+	[Header("移動設定")]
+	public float moveSpeed = 5.0f;
+	public float turnSpeed = 10.0f;
 
-    [Header("モデルの向き補正")]
-    public float modelRotationOffset = 0f;
+	[Header("モデルの向き補正")]
+	public float modelRotationOffset = 0f;
 
-    private CharacterController controller;
-    private Animator anim;
+	private CharacterController controller;
+	private Animator anim;
 
-    private NetworkCharacterController _ncc;
-    private ICharacterLogic _currentLogic;
+	private NetworkCharacterController _ncc;
+	private ICharacterLogic _currentLogic;
 
-    private bool normalAttackInput = false;
-    private bool uniqueSkillAInput = false;
-    private bool uniqueSkillBInput = false;
+	private bool normalAttackInput = false;
+	private bool uniqueSkillAInput = false;
+	private bool uniqueSkillBInput = false;
 
-    private PlayerSetup playerSetup;
+	private PlayerSetup playerSetup;
 
-    private Gamepad gamepad;
+	private Gamepad gamepad;
 
-    // 行動速度バフ用変数
-    private float originalMoveSpeed;
-    private float originalAnimatorSpeed = 1.0f;
+	// 行動速度バフ用変数
+	private float originalMoveSpeed;
+	private float originalAnimatorSpeed = 1.0f;
 
-    // 攻撃判定の速度バフ用変数
-    private SkillHitbox[] skillHitboxes;
+	// 攻撃判定の速度バフ用変数
+	private SkillHitbox[] skillHitboxes;
 
-    private bool AbilityMenuOpen = false;
+	private bool AbilityMenuOpen = false;
 
-    private bool isCharacterInitialized = false;
+	private bool isCharacterInitialized = false;
 
-    // 通常攻撃アニメーション同期用
-    [Networked]
-    public int NormalAttackSequence { get; set; }
+	// 通常攻撃アニメーション同期用
+	[Networked]
+	public int NormalAttackSequence { get; set; }
 
-    private int lastNormalAttackSequence = 0;
+	private int lastNormalAttackSequence = 0;
 
-    // カイルのスキルアニメーション同期用
-    // 0: 通常状態
-    // 1: グングニル準備
-    // 2: グングニルジャンプ
-    // 3: ワイバーン準備
-    // 4: ワイバーンジャンプ
-    [Networked]
-    public int CailSkillAnimationState { get; set; }
+	// カイルのスキルアニメーション同期用
+	// 0: 通常状態
+	// 1: グングニル準備
+	// 2: グングニルジャンプ
+	// 3: ワイバーン準備
+	// 4: ワイバーンジャンプ
+	[Networked]
+	public int CailSkillAnimationState { get; set; }
 
-    private int lastCailSkillAnimationState = -1;
+	private int lastCailSkillAnimationState = -1;
 
-    private Cail_Animation cailAnimation;
+	private Cail_Animation cailAnimation;
 
-    // 自分のプレイヤーかどうか
-    public bool IsLocalPlayer
-    {
-        get
-        {
-            return Object != null && Object.HasInputAuthority;
-        }
-    }
-
-    void Start()
-    {
-    }
-
-    public override void Spawned()
-    {
-        playerSetup = GetComponent<PlayerSetup>();
-        controller = GetComponent<CharacterController>();
-
-        _ncc = GetComponent<NetworkCharacterController>();
-
-        // 元の速度を保存
-        originalMoveSpeed = moveSpeed;
-
-        // 初期の攻撃回数を記録
-        lastNormalAttackSequence = NormalAttackSequence;
-    }
-
-    // PlayerSetupからモデル生成後に呼び出される初期化処理
-    public void InitializeCharacter(int characterID, Animator modelAnimator)
-    {
-        if (isCharacterInitialized)
-            return;
-
-        anim = modelAnimator;
-
-        if (anim == null)
-        {
-            Debug.LogError("[PlayerController] Animatorが取得できません！");
-            return;
-        }
-
-        // 元のアニメーション速度を保存
-        originalAnimatorSpeed = anim.speed;
-
-        // 攻撃判定を取得
-        skillHitboxes = GetComponentsInChildren<SkillHitbox>(true);
-
-        // キャラIDに応じてロジッククラスを生成してセットする
-        switch (characterID)
-        {
-            case 0:
-                cailAnimation = GetComponentInChildren<Cail_Animation>();
-
-                _currentLogic = new CailLogic();
-                _currentLogic.Initialize(cailAnimation);
-
-                // 初期化後に現在のスキル状態を反映できるようにする
-                lastCailSkillAnimationState = -1;
-                break;
-
-            case 1:
-                _currentLogic = new MichaelLogic();
-                _currentLogic.Initialize(GetComponentInChildren<Michael_Animation>());
-                break;
-
-            case 2:
-                _currentLogic = new StraLogic();
-                _currentLogic.Initialize(GetComponentInChildren<Stra_Animation>());
-                break;
-
-            case 3:
-                _currentLogic = new RapcaLogic();
-                _currentLogic.Initialize(GetComponentInChildren<Rapca_Animation>());
-                break;
-
-            default:
-                Debug.LogError("[PlayerController] 不正なキャラクターIDです！ ID：" + characterID);
-                return;
-        }
-
-        isCharacterInitialized = true;
-
-        Debug.Log("[PlayerController] キャラクター初期化完了！ ID：" + characterID);
-    }
-
-    // ネットワーク同期された行動速度倍率を反映
-    public void SetActionSpeedMultiplier(float multiplier)
-    {
-        // 移動速度を変更
-        moveSpeed = originalMoveSpeed * multiplier;
-
-        // アニメーション速度を変更
-        if (anim != null)
-        {
-            anim.speed = originalAnimatorSpeed * multiplier;
-        }
-
-        // 攻撃判定の時間も行動速度に合わせる
-        if (skillHitboxes != null)
-        {
-            foreach (SkillHitbox hitbox in skillHitboxes)
-            {
-                if (hitbox != null)
-                {
-                    hitbox.SetActionSpeedMultiplier(multiplier);
-                }
-            }
-        }
-
-        Debug.Log("【行動速度バフ】速度変更！ " + multiplier + "倍");
-    }
-
-    private void Update()
-    {
-        // 現在接続されているGamepadを取得
-        gamepad = Gamepad.current;
-
-        if (gamepad != null)
-        {
-            if (gamepad.leftShoulder.wasPressedThisFrame)
-            {
-                AbilityMenuOpen = true;
-                GameObject.Find("AbilityChoiceUI").GetComponent<AbilityUseManager>().OpenAbilityUseMenu();
-            }
-            else if (gamepad.leftShoulder.wasReleasedThisFrame)
-            {
-                AbilityMenuOpen = false;
-                GameObject.Find("AbilityChoiceUI").GetComponent<AbilityUseManager>().CloseAbilityUseMenu();
-            }
-
-            if (AbilityMenuOpen)
-            {
-                GameObject.Find("AbilityChoiceUI").GetComponent<AbilityUseManager>().UpdateCursor(gamepad.rightStick.ReadValue());
-            }
-            else
-            {
-                GameObject.Find("MeinCamera").GetComponent<CameraController>().UpdateForGamePad(gamepad.rightStick.ReadValue());
-            }
-
-            if (gamepad.buttonSouth.wasPressedThisFrame)
-            {
-                uniqueSkillAInput = true;
-            }
-            else if (gamepad.buttonEast.wasPressedThisFrame)
-            {
-                uniqueSkillBInput = true;
-            }
-            else if (gamepad.buttonWest.wasPressedThisFrame)
-            {
-                normalAttackInput = true;
-            }
-        }
-        else
-        {
-            if (Input.GetKeyDown(KeyCode.Z))
-            {
-                AbilityMenuOpen = true;
-                GameObject.Find("AbilityChoiceUI").GetComponent<AbilityUseManager>().OpenAbilityUseMenu();
-            }
-            else if (Input.GetKeyUp(KeyCode.Z))
-            {
-                AbilityMenuOpen = false;
-                GameObject.Find("AbilityChoiceUI").GetComponent<AbilityUseManager>().CloseAbilityUseMenu();
-            }
-
-            if (AbilityMenuOpen)
-            {
-                GameObject.Find("AbilityChoiceUI").GetComponent<AbilityUseManager>().UpdateCursor(new Vector2(0, 0));
-            }
-
-            if (Input.GetKeyDown(KeyCode.E))
-            {
-                uniqueSkillAInput = true;
-            }
-            else if (Input.GetKeyDown(KeyCode.Q))
-            {
-                uniqueSkillBInput = true;
-            }
-
-            if (Input.GetMouseButtonDown(0))
-            {
-                normalAttackInput = true;
-            }
-        }
-    }
-
-    // ネットワーク同期されたアニメーションを各画面で再生
-    public override void Render()
-    {
-        if (!isCharacterInitialized || anim == null)
-            return;
-
-        // 通常攻撃の同期
-        if (lastNormalAttackSequence != NormalAttackSequence)
-        {
-            lastNormalAttackSequence = NormalAttackSequence;
-
-            // 自分の画面では既にCailLogic側で再生している
-            if (!Object.HasInputAuthority)
-            {
-                anim.ResetTrigger("Attack");
-                anim.SetTrigger("Attack");
-
-                Debug.Log("[PlayerController] 他プレイヤーの通常攻撃を再生！");
-            }
-        }
-
-        // カイルのスキルアニメーション同期
-        if (cailAnimation != null &&
-            lastCailSkillAnimationState != CailSkillAnimationState)
-        {
-            lastCailSkillAnimationState = CailSkillAnimationState;
-
-            // 自分の画面では既にCail_Animation側で再生している
-            if (!Object.HasInputAuthority)
-            {
-                cailAnimation.ApplyNetworkSkillState(CailSkillAnimationState);
-
-                Debug.Log("[PlayerController] 他プレイヤーのカイルスキルを再生！ State=" + CailSkillAnimationState);
-            }
-        }
-    }
-
-    // カイルのスキルアニメーション状態をネットワークに通知
-    public void NotifyCailSkillAnimation(int state)
-    {
-        if (Object == null || !Object.HasStateAuthority)
-        {
-            Debug.LogWarning("[PlayerController] StateAuthorityがないためスキル通知できません");
-            return;
-        }
-
-        CailSkillAnimationState = state;
-
-        Debug.Log("[PlayerController] カイルスキル同期 State=" + state);
-    }
-
-    public void PlayerWalk()
-    {
-        float moveX = 0.0f;
-        float moveZ = 0.0f;
-        Vector2 stickInput = Vector2.zero;
-
-        if (gamepad == null)
-        {
-            // WASD入力
-            moveX = Input.GetAxis("Horizontal");
-            moveZ = Input.GetAxis("Vertical");
-        }
-        else
-        {
-            // 左スティックの入力値を取得
-            stickInput = gamepad.leftStick.ReadValue();
-        }
-
-        // カメラ基準の方向計算
-        Vector3 cameraForward = Camera.main.transform.forward;
-        Vector3 cameraRight = Camera.main.transform.right;
-        cameraForward.y = 0;
-        cameraRight.y = 0;
-
-        Vector3 inputDir = Vector3.zero;
-
-        if (gamepad == null)
-        {
-            inputDir = (cameraForward.normalized * moveZ + cameraRight.normalized * moveX).normalized;
-        }
-        else
-        {
-            inputDir = (cameraForward.normalized * stickInput.y + cameraRight.normalized * stickInput.x).normalized;
-        }
-
-        Vector3 moveVelocity = Vector3.zero;
-
-        if (inputDir.magnitude > 0.1f)
-        {
-            // 回転処理
-            Quaternion targetRotation = Quaternion.LookRotation(inputDir);
-
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, turnSpeed * Runner.DeltaTime);
-
-            // 移動速度をセット
-            moveVelocity = inputDir * moveSpeed;
-
-            if (anim != null) anim.SetBool("isWalking", true);
-        }
-        else
-        {
-            if (anim != null) anim.SetBool("isWalking", false);
-        }
-
-        _currentLogic?.Move(_ncc, moveVelocity * Runner.DeltaTime);
-    }
-
-    public override void FixedUpdateNetwork()
-    {
-        // 入力権限がない場合は処理しない
-        if (!Object.HasInputAuthority) return;
-
-        Debug.Log($"[AnimationAuthority] Input={Object.HasInputAuthority}, " +
-                  $"State={Object.HasStateAuthority}");
-
-        // モデルの初期化が完了していない場合は処理しない
-        if (!isCharacterInitialized) return;
-
-        // 特殊スキルA
-        if (uniqueSkillAInput)
-        {
-            uniqueSkillAInput = false;
-            _currentLogic?.UniqueSkillA(_ncc);
-        }
-        // 特殊スキルB
-        else if (uniqueSkillBInput)
-        {
-            uniqueSkillBInput = false;
-            _currentLogic?.UniqueSkillB(_ncc);
-        }
-
-        // 通常攻撃
-        if (normalAttackInput)
-        {
-            normalAttackInput = false;
-            _currentLogic?.NormalAttack(_ncc);
-        }
-
-        // 通常移動（AnimatorのCanWalkパラメータがある場合のみ制御）
-        if (anim != null)
-        {
-            if (anim.GetBool("CanWalk"))
-            {
-                PlayerWalk();
-            }
-            else
-            {
-                anim.SetBool("isWalking", false);
-                _currentLogic?.Move(_ncc, Vector3.zero);
-            }
-        }
-        else
-        {
-            PlayerWalk();
-        }
-
-        // もしY座標が一定値以下になったらキャラクターをリスポーンさせる
-        if (transform.position.y <= -10)
-        {
-            transform.position = new Vector3(0, 5, 0);
-        }
-    }
-
-    // 通常攻撃が成立したとき、ネットワーク上の攻撃回数を更新
-    public void NotifyNormalAttackAnimation()
-    {
-        if (Object == null || !Object.HasStateAuthority)
-        {
-            Debug.LogWarning("[PlayerController] StateAuthorityがないため攻撃通知できません");
-            return;
-        }
-
-        NormalAttackSequence++;
-
-        Debug.Log($"[PlayerController] 通常攻撃通知！ Sequence={NormalAttackSequence}");
-    }
+	// 自分のプレイヤーかどうか
+	public bool IsLocalPlayer
+	{
+		get
+		{
+			return Object != null && Object.HasInputAuthority;
+		}
+	}
+
+	void Start()
+	{
+	}
+
+	public override void Spawned()
+	{
+		playerSetup = GetComponent<PlayerSetup>();
+		controller = GetComponent<CharacterController>();
+
+		_ncc = GetComponent<NetworkCharacterController>();
+
+		// 元の速度を保存
+		originalMoveSpeed = moveSpeed;
+
+		// 初期の攻撃回数を記録
+		lastNormalAttackSequence = NormalAttackSequence;
+	}
+
+	// PlayerSetupからモデル生成後に呼び出される初期化処理
+	public void InitializeCharacter(int characterID, Animator modelAnimator)
+	{
+		if (isCharacterInitialized)
+			return;
+
+		anim = modelAnimator;
+
+		if (anim == null)
+		{
+			Debug.LogError("[PlayerController] Animatorが取得できません！");
+			return;
+		}
+
+		// 元のアニメーション速度を保存
+		originalAnimatorSpeed = anim.speed;
+
+		// 攻撃判定を取得
+		skillHitboxes = GetComponentsInChildren<SkillHitbox>(true);
+
+		// キャラIDに応じてロジッククラスを生成してセットする
+		switch (characterID)
+		{
+			case 0:
+				cailAnimation = GetComponentInChildren<Cail_Animation>();
+
+				_currentLogic = new CailLogic();
+				_currentLogic.Initialize(cailAnimation);
+
+				// 初期化後に現在のスキル状態を反映できるようにする
+				lastCailSkillAnimationState = -1;
+				break;
+
+			case 1:
+				_currentLogic = new MichaelLogic();
+				_currentLogic.Initialize(GetComponentInChildren<Michael_Animation>());
+				break;
+
+			case 2:
+				_currentLogic = new StraLogic();
+				_currentLogic.Initialize(GetComponentInChildren<Stra_Animation>());
+				break;
+
+			case 3:
+				_currentLogic = new RapcaLogic();
+				_currentLogic.Initialize(GetComponentInChildren<Rapca_Animation>());
+				break;
+
+			default:
+				Debug.LogError("[PlayerController] 不正なキャラクターIDです！ ID：" + characterID);
+				return;
+		}
+
+		isCharacterInitialized = true;
+
+		Debug.Log("[PlayerController] キャラクター初期化完了！ ID：" + characterID);
+	}
+
+	// ネットワーク同期された行動速度倍率を反映
+	public void SetActionSpeedMultiplier(float multiplier)
+	{
+		// 移動速度を変更
+		moveSpeed = originalMoveSpeed * multiplier;
+
+		// アニメーション速度を変更
+		if (anim != null)
+		{
+			anim.speed = originalAnimatorSpeed * multiplier;
+		}
+
+		// 攻撃判定の時間も行動速度に合わせる
+		if (skillHitboxes != null)
+		{
+			foreach (SkillHitbox hitbox in skillHitboxes)
+			{
+				if (hitbox != null)
+				{
+					hitbox.SetActionSpeedMultiplier(multiplier);
+				}
+			}
+		}
+
+		Debug.Log("【行動速度バフ】速度変更！ " + multiplier + "倍");
+	}
+
+	private void Update()
+	{
+		// 現在接続されているGamepadを取得
+		gamepad = Gamepad.current;
+
+		if (gamepad != null)
+		{
+			if (gamepad.leftShoulder.wasPressedThisFrame)
+			{
+				AbilityMenuOpen = true;
+				GameObject.Find("AbilityChoiceUI").GetComponent<AbilityUseManager>().OpenAbilityUseMenu();
+			}
+			else if (gamepad.leftShoulder.wasReleasedThisFrame)
+			{
+				AbilityMenuOpen = false;
+				GameObject.Find("AbilityChoiceUI").GetComponent<AbilityUseManager>().CloseAbilityUseMenu();
+			}
+
+			if (AbilityMenuOpen)
+			{
+				GameObject.Find("AbilityChoiceUI").GetComponent<AbilityUseManager>().UpdateCursor(gamepad.rightStick.ReadValue());
+			}
+			else
+			{
+				GameObject.Find("MeinCamera").GetComponent<CameraController>().UpdateForGamePad(gamepad.rightStick.ReadValue());
+			}
+
+			if (gamepad.buttonSouth.wasPressedThisFrame)
+			{
+				uniqueSkillAInput = true;
+			}
+			else if (gamepad.buttonEast.wasPressedThisFrame)
+			{
+				uniqueSkillBInput = true;
+			}
+			else if (gamepad.buttonWest.wasPressedThisFrame)
+			{
+				normalAttackInput = true;
+			}
+		}
+		else
+		{
+			if (Input.GetKeyDown(KeyCode.Z))
+			{
+				AbilityMenuOpen = true;
+				GameObject.Find("AbilityChoiceUI").GetComponent<AbilityUseManager>().OpenAbilityUseMenu();
+			}
+			else if (Input.GetKeyUp(KeyCode.Z))
+			{
+				AbilityMenuOpen = false;
+				GameObject.Find("AbilityChoiceUI").GetComponent<AbilityUseManager>().CloseAbilityUseMenu();
+			}
+
+			if (AbilityMenuOpen)
+			{
+				GameObject.Find("AbilityChoiceUI").GetComponent<AbilityUseManager>().UpdateCursor(new Vector2(0, 0));
+			}
+
+			if (Input.GetKeyDown(KeyCode.E))
+			{
+				uniqueSkillAInput = true;
+			}
+			else if (Input.GetKeyDown(KeyCode.Q))
+			{
+				uniqueSkillBInput = true;
+			}
+
+			if (Input.GetMouseButtonDown(0))
+			{
+				normalAttackInput = true;
+			}
+		}
+	}
+
+	// ネットワーク同期されたアニメーションを各画面で再生
+	public override void Render()
+	{
+		if (!isCharacterInitialized || anim == null)
+			return;
+
+		// 通常攻撃の同期
+		if (lastNormalAttackSequence != NormalAttackSequence)
+		{
+			lastNormalAttackSequence = NormalAttackSequence;
+
+			// 自分の画面では既にCailLogic側で再生している
+			if (!Object.HasInputAuthority)
+			{
+				anim.ResetTrigger("Attack");
+				anim.SetTrigger("Attack");
+
+				Debug.Log("[PlayerController] 他プレイヤーの通常攻撃を再生！");
+			}
+		}
+
+		// カイルのスキルアニメーション同期
+		if (cailAnimation != null &&
+			lastCailSkillAnimationState != CailSkillAnimationState)
+		{
+			lastCailSkillAnimationState = CailSkillAnimationState;
+
+			// 自分の画面では既にCail_Animation側で再生している
+			if (!Object.HasInputAuthority)
+			{
+				cailAnimation.ApplyNetworkSkillState(CailSkillAnimationState);
+
+				Debug.Log("[PlayerController] 他プレイヤーのカイルスキルを再生！ State=" + CailSkillAnimationState);
+			}
+		}
+	}
+
+	// カイルのスキルアニメーション状態をネットワークに通知
+	public void NotifyCailSkillAnimation(int state)
+	{
+		if (Object == null || !Object.HasStateAuthority)
+		{
+			Debug.LogWarning("[PlayerController] StateAuthorityがないためスキル通知できません");
+			return;
+		}
+
+		CailSkillAnimationState = state;
+
+		Debug.Log("[PlayerController] カイルスキル同期 State=" + state);
+	}
+
+	public void PlayerWalk()
+	{
+		float moveX = 0.0f;
+		float moveZ = 0.0f;
+		Vector2 stickInput = Vector2.zero;
+
+		if (gamepad == null)
+		{
+			// WASD入力
+			moveX = Input.GetAxis("Horizontal");
+			moveZ = Input.GetAxis("Vertical");
+		}
+		else
+		{
+			// 左スティックの入力値を取得
+			stickInput = gamepad.leftStick.ReadValue();
+		}
+
+		// カメラ基準の方向計算
+		Vector3 cameraForward = Camera.main.transform.forward;
+		Vector3 cameraRight = Camera.main.transform.right;
+		cameraForward.y = 0;
+		cameraRight.y = 0;
+
+		Vector3 inputDir = Vector3.zero;
+
+		if (gamepad == null)
+		{
+			inputDir = (cameraForward.normalized * moveZ + cameraRight.normalized * moveX).normalized;
+		}
+		else
+		{
+			inputDir = (cameraForward.normalized * stickInput.y + cameraRight.normalized * stickInput.x).normalized;
+		}
+
+		Vector3 moveVelocity = Vector3.zero;
+
+		if (inputDir.magnitude > 0.1f)
+		{
+			// 回転処理
+			Quaternion targetRotation = Quaternion.LookRotation(inputDir);
+
+			transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, turnSpeed * Runner.DeltaTime);
+
+			// 移動速度をセット
+			moveVelocity = inputDir * moveSpeed;
+
+			if (anim != null) anim.SetBool("isWalking", true);
+		}
+		else
+		{
+			if (anim != null) anim.SetBool("isWalking", false);
+		}
+
+		_currentLogic?.Move(_ncc, moveVelocity * Runner.DeltaTime);
+	}
+
+	public override void FixedUpdateNetwork()
+	{
+		// 入力権限がない場合は処理しない
+		if (!Object.HasInputAuthority) return;
+
+		Debug.Log($"[AnimationAuthority] Input={Object.HasInputAuthority}, " +
+				  $"State={Object.HasStateAuthority}");
+
+		// モデルの初期化が完了していない場合は処理しない
+		if (!isCharacterInitialized) return;
+
+		// 特殊スキルA
+		if (uniqueSkillAInput)
+		{
+			uniqueSkillAInput = false;
+			_currentLogic?.UniqueSkillA(_ncc);
+		}
+		// 特殊スキルB
+		else if (uniqueSkillBInput)
+		{
+			uniqueSkillBInput = false;
+			_currentLogic?.UniqueSkillB(_ncc);
+		}
+
+		// 通常攻撃
+		if (normalAttackInput)
+		{
+			normalAttackInput = false;
+			_currentLogic?.NormalAttack(_ncc);
+		}
+
+		// 通常移動（AnimatorのCanWalkパラメータがある場合のみ制御）
+		if (anim != null)
+		{
+			if (anim.GetBool("CanWalk"))
+			{
+				PlayerWalk();
+			}
+			else
+			{
+				anim.SetBool("isWalking", false);
+				_currentLogic?.Move(_ncc, Vector3.zero);
+			}
+		}
+		else
+		{
+			PlayerWalk();
+		}
+
+		// もしY座標が一定値以下になったらキャラクターをリスポーンさせる
+		if (transform.position.y <= -10)
+		{
+			transform.position = new Vector3(0, 5, 0);
+		}
+	}
+
+	// 通常攻撃が成立したとき、ネットワーク上の攻撃回数を更新
+	public void NotifyNormalAttackAnimation()
+	{
+		if (Object == null || !Object.HasStateAuthority)
+		{
+			Debug.LogWarning("[PlayerController] StateAuthorityがないため攻撃通知できません");
+			return;
+		}
+
+		NormalAttackSequence++;
+
+		Debug.Log($"[PlayerController] 通常攻撃通知！ Sequence={NormalAttackSequence}");
+	}
 }
