@@ -140,6 +140,7 @@ public class PlayerController : NetworkBehaviour
 
         if (gamepad != null)
         {
+
             if (gamepad.leftShoulder.wasPressedThisFrame)
             {
                 AbilityMenuOpen = true;
@@ -154,6 +155,10 @@ public class PlayerController : NetworkBehaviour
             if (AbilityMenuOpen)
             {
                 GameObject.Find("AbilityChoiceUI").GetComponent<AbilityUseManager>().UpdateCursor(gamepad.rightStick.ReadValue());
+            }
+            else
+            {
+                GameObject.Find("MeinCamera").GetComponent<CameraController>().UpdateForGamePad(gamepad.rightStick.ReadValue());
             }
 
             if (gamepad.buttonSouth.wasPressedThisFrame)
