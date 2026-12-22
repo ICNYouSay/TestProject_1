@@ -294,16 +294,24 @@ public class PlayerController : NetworkBehaviour
         }
 
         // 通常移動（AnimatorのCanWalkパラメータがある場合のみ制御）
-        if (anim != null && anim.GetBool("CanWalk") == true)
+        if (anim != null)
         {
-            PlayerWalk();
+            if (anim.GetBool("CanWalk"))
+            {
+                PlayerWalk();
+            }
+            else
+            {
+                anim.SetBool("isWalking", false);
+                _currentLogic?.Move(_ncc, Vector3.zero);
+            }
         }
-        else if (anim == null)
+        else
         {
             PlayerWalk();
         }
 
-        // もしY座標が一定値以下になったら、キャラクターをリスポーンさせる
+        // もしY座標が一定値以下になったらキャラクターをリスポーンさせる
         if (transform.position.y <= -10)
         {
             transform.position = new Vector3(0, 5, 0);
