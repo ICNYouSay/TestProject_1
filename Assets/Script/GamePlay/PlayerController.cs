@@ -57,6 +57,17 @@ public class PlayerController : NetworkBehaviour
 
     private Cail_Animation cailAnimation;
 
+    // マイケルのスキルアニメーション同期用
+    // 0: 通常状態
+    // 1: G.O.ストレート
+    // 2: K.O.スターパンチ
+    [Networked]
+    public int MichaelSkillAnimationState { get; set; }
+
+    private int lastMichaelSkillAnimationState = -1;
+
+    private Michael_Animation michaelAnimation;
+
     // 自分のプレイヤーかどうか
     public bool IsLocalPlayer
     {
@@ -118,8 +129,13 @@ public class PlayerController : NetworkBehaviour
                 break;
 
             case 1:
+                michaelAnimation = GetComponentInChildren<Michael_Animation>();
+
                 _currentLogic = new MichaelLogic();
-                _currentLogic.Initialize(GetComponentInChildren<Michael_Animation>());
+                _currentLogic.Initialize(michaelAnimation);
+
+                // 初期化後に現在のスキル状態を反映できるようにする
+                lastMichaelSkillAnimationState = -1;
                 break;
 
             case 2:
@@ -278,6 +294,22 @@ public class PlayerController : NetworkBehaviour
                 Debug.Log("[PlayerController] 他プレイヤーのカイルスキルを再生！ State=" + CailSkillAnimationState);
             }
         }
+
+        // マイケルのスキルアニメーション同期
+        if (michaelAnimation != null &&
+            lastMichaelSkillAnimationState != MichaelSkillAnimationState)
+        {
+            lastMichaelSkillAnimationState = MichaelSkillAnimationState;
+
+            // 自分の画面では既にMichael_Animation側で再生している
+            if (!Object.HasInputAuthority)
+            {
+                michaelAnimation.ApplyNetworkSkillState(MichaelSkillAnimationState);
+
+                Debug.Log("[PlayerController] 他プレイヤーのマイケルスキルを再生！ State=" + MichaelSkillAnimationState);
+            }
+        }
+
     }
 
     // カイルのスキルアニメーション状態をネットワークに通知
@@ -292,6 +324,20 @@ public class PlayerController : NetworkBehaviour
         CailSkillAnimationState = state;
 
         Debug.Log("[PlayerController] カイルスキル同期 State=" + state);
+    }
+
+    // マイケルのスキルアニメーション状態をネットワークに通知
+    public void NotifyMichaelSkillAnimation(int state)
+    {
+        if (Object == null || !Object.HasStateAuthority)
+        {
+            Debug.LogWarning("[PlayerController] StateAuthorityがないためマイケルスキル通知できません");
+            return;
+        }
+
+        MichaelSkillAnimationState = state;
+
+        Debug.Log("[PlayerController] マイケルスキル同期 State=" + state);
     }
 
     public void PlayerWalk()
@@ -420,4 +466,6 @@ public class PlayerController : NetworkBehaviour
 
         Debug.Log($"[PlayerController] 通常攻撃通知！ Sequence={NormalAttackSequence}");
     }
+
+
 }
