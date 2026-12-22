@@ -306,7 +306,7 @@ public class PlayerController : NetworkBehaviour
             PlayerWalk();
         }
 
-        // もしY座標が一定値以下になったら、キャラクターをリスポーンさせる
+        // もしY座標が一定値以下になったらキャラクターをリスポーンさせる
         if (transform.position.y <= -10)
         {
             transform.position = new Vector3(0, 5, 0);
