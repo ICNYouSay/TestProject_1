@@ -140,7 +140,6 @@ public class PlayerController : NetworkBehaviour
 
         if (gamepad != null)
         {
-
             if (gamepad.leftShoulder.wasPressedThisFrame)
             {
                 AbilityMenuOpen = true;
