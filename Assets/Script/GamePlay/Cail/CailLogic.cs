@@ -72,15 +72,17 @@ public class CailLogic : ICharacterLogic
         if (comboStep > 3) comboStep = 1;
 
         // NetworkMecanimAnimator経由で攻撃Triggerを送信
-        if (_networkAnimator != null)
+        // 通常攻撃アニメーションの再生テスト
+        if (_animator != null)
         {
-            _networkAnimator.SetTrigger("Attack", true);
-        }
-        else if (_animator != null)
-        {
-            // 同期コンポーネントがない場合のローカル再生用
             _animator.ResetTrigger("Attack");
             _animator.SetTrigger("Attack");
+
+            Debug.Log("【Cail】Attack Trigger送信");
+        }
+        else
+        {
+            Debug.LogError("【Cail】Animatorが取得できていません！");
         }
 
         // 段数に応じた当たり判定と硬直時間を出す

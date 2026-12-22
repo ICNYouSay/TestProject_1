@@ -265,6 +265,8 @@ public class PlayerController : NetworkBehaviour
         // “ü—ÍŒ ŒÀ‚ª‚È‚¢ê‡‚Íˆ—‚µ‚È‚¢
         if (!Object.HasInputAuthority) return;
 
+        Debug.Log($"[AnimationAuthority] Input={Object.HasInputAuthority}, " +$"State={Object.HasStateAuthority}");
+
         // ƒ‚ƒfƒ‹‚Ì‰Šú‰»‚ªŠ®—¹‚µ‚Ä‚¢‚È‚¢ê‡‚Íˆ—‚µ‚È‚¢
         if (!isCharacterInitialized) return;
 
