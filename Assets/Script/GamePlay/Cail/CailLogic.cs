@@ -1,3 +1,4 @@
+
 using Fusion;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -7,6 +8,9 @@ public class CailLogic : ICharacterLogic
     private Cail_Animation cailAnim;
     public Animator _animator;
 
+    // Fusionアニメーション同期用
+    private NetworkMecanimAnimator _networkAnimator;
+
     public SkillHitbox gungnirHitbox;       // 特殊技A
     public SkillHitbox yburnHitbox;         // 特殊技B
     public SkillHitbox normalAttackHitbox;  // 通常攻撃
@@ -15,7 +19,7 @@ public class CailLogic : ICharacterLogic
     // 通常攻撃（3段コンボ）用変数
     private int comboStep = 0;              // 現在のコンボ段数（0: 未攻撃, 1: 1段目, 2: 2段目, 3: 3段目）
     private float lastAttackTime = 0f;      // 最後に攻撃した時間
-    private float comboResetTime = 1.2f;    // コンボが途切れて1段目に戻るまでの猶予時間（秒）
+    private float comboResetTime = 1.2f;     // コンボが途切れて1段目に戻るまでの猶予時間（秒）
     private float nextAttackTime = 0f;      // 次に攻撃できる時間（連打によるズレ防止）
 
     public void Initialize(CharacterAnimation anim)
@@ -31,8 +35,13 @@ public class CailLogic : ICharacterLogic
             if (_animator == null) _animator = anim.GetComponentInChildren<Animator>();
             if (_animator == null) _animator = anim.transform.root.GetComponentInChildren<Animator>();
 
+            // NetworkMecanimAnimatorを取得
+            _networkAnimator =
+                anim.transform.root.GetComponent<NetworkMecanimAnimator>();
+
             // ヒットボックス
-            SkillHitbox[] hitboxes = anim.transform.root.GetComponentsInChildren<SkillHitbox>(true);
+            SkillHitbox[] hitboxes =
+                anim.transform.root.GetComponentsInChildren<SkillHitbox>(true);
 
             foreach (var hb in hitboxes)
             {
@@ -59,11 +68,17 @@ public class CailLogic : ICharacterLogic
 
         lastAttackTime = Time.time;
         comboStep++;
+
         if (comboStep > 3) comboStep = 1;
 
-        // Triggerを鳴らす（前回の余分なTriggerが残らないようにResetしてからSetする）
-        if (_animator != null)
+        // NetworkMecanimAnimator経由で攻撃Triggerを送信
+        if (_networkAnimator != null)
         {
+            _networkAnimator.SetTrigger("Attack", true);
+        }
+        else if (_animator != null)
+        {
+            // 同期コンポーネントがない場合のローカル再生用
             _animator.ResetTrigger("Attack");
             _animator.SetTrigger("Attack");
         }
@@ -73,23 +88,37 @@ public class CailLogic : ICharacterLogic
         {
             case 1:
                 Debug.Log("【通常攻撃 1段目】");
-                if (normalAttackHitbox != null) normalAttackHitbox.TriggerHitbox(50, 0.2f, 0.2f);
-                nextAttackTime = Time.time + 0.15f; // 1段目の硬直時間
+
+                if (normalAttackHitbox != null)
+                    normalAttackHitbox.TriggerHitbox(50, 0.2f, 0.2f);
+
+                nextAttackTime = Time.time + 0.15f;
                 break;
+
             case 2:
                 Debug.Log("【通常攻撃 2段目】");
-                if (normalAttackHitbox != null) normalAttackHitbox.TriggerHitbox(70, 0.2f, 0.2f);
-                nextAttackTime = Time.time + 0.15f; // 2段目の硬直時間
+
+                if (normalAttackHitbox != null)
+                    normalAttackHitbox.TriggerHitbox(70, 0.2f, 0.2f);
+
+                nextAttackTime = Time.time + 0.15f;
                 break;
+
             case 3:
                 Debug.Log("【通常攻撃 3段目フィニッシュ！】");
-                if (normalAttackHitbox != null) normalAttackHitbox.TriggerHitbox(150, 0.3f, 0.3f);
-                nextAttackTime = Time.time + 0.5f; // 3段目終わりの長めの硬直
+
+                if (normalAttackHitbox != null)
+                    normalAttackHitbox.TriggerHitbox(150, 0.3f, 0.3f);
+
+                nextAttackTime = Time.time + 0.5f;
                 comboStep = 0;
                 break;
         }
 
-        _animator.SetBool("CanWalk", true);
+        if (_animator != null)
+        {
+            _animator.SetBool("CanWalk", true);
+        }
     }
 
     // 特殊技Aの処理
