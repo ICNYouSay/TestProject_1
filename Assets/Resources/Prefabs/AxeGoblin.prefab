@@ -202,12 +202,12 @@ MonoBehaviour:
   m_Script: {fileID: 506319458, guid: e725a070cec140c4caffb81624c8c787, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Fusion.Runtime.dll::Fusion.NetworkMecanimAnimator
-  Animator: {fileID: 0}
+  Animator: {fileID: 4267677839667464437}
   ApplyTiming: 2
   SyncSettings: 79
-  StateHashes: 
-  TriggerHashes: 
-  TotalWords: 0
+  StateHashes: 0000000015b524dc47ef5bf5557a918d0720eea43b2dc0477883f344
+  TriggerHashes: 000000000d286c40
+  TotalWords: 1
 --- !u!114 &7494772295347526670
 MonoBehaviour:
   m_ObjectHideFlags: 0
