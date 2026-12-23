@@ -8,8 +8,10 @@ using UnityEngine;
 public class GameLauncher : MonoBehaviour, INetworkRunnerCallbacks
 {
     [Header("ボスの参照")]
-    [SerializeField] private BossEnemy bossEnemy; 　　　　// ボス
-    private bool hasTransitioned = false;        　　　　 // 多重遷移の防止
+    // ボス
+    [SerializeField] private BossEnemy bossEnemy; 　　　　
+    // 多重遷移の防止
+    private bool hasTransitioned = false;        　　　　 
 
     private NetworkRunner runner;
     // 取得した最新の部屋一覧を保持しておくリスト
@@ -18,7 +20,7 @@ public class GameLauncher : MonoBehaviour, INetworkRunnerCallbacks
     private async void Start()
 	{
 
-		// NetworkRunnerを生成してゲーム（部屋）を開始
+		// NetworkRunnerを生成してゲーム部屋を開始
 		runner = gameObject.AddComponent<NetworkRunner>();
 
         var result = await runner.JoinSessionLobby(SessionLobby.Shared);
@@ -39,7 +41,7 @@ public class GameLauncher : MonoBehaviour, INetworkRunnerCallbacks
             }
 
             runner.Shutdown();
-            // リザルトシーンへ遷移(デバッグ用)
+            // リザルトシーンへ遷移
             UnityEngine.SceneManagement.SceneManager.LoadScene("ResultScene");
         }
     }

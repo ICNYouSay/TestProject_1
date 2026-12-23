@@ -1,3 +1,4 @@
+
 using Fusion;
 using UnityEngine;
 
@@ -10,6 +11,8 @@ public class StraLogic : ICharacterLogic
     public SkillHitbox GenerateNine_Hitbox;  // 特殊技B
     public SkillHitbox normalAttackHitbox;   // 通常攻撃
     private PlayerStatus playerStatus;       // プレイヤーのステータス管理
+
+    private PlayerController playerController;
 
     // 通常攻撃（3段コンボ）用変数
     private int comboStep = 0;
@@ -25,6 +28,7 @@ public class StraLogic : ICharacterLogic
         if (anim != null)
         {
             playerStatus = anim.transform.root.GetComponent<PlayerStatus>();
+            playerController = anim.transform.root.GetComponent<PlayerController>();
 
             _animator = anim.GetComponent<Animator>();
 
@@ -104,6 +108,10 @@ public class StraLogic : ICharacterLogic
         {
             _animator.SetBool("CanWalk", true);
         }
+
+        // 何段目の攻撃かをネットワークに通知
+        int playedComboStep = comboStep == 0 ? 3 : comboStep;
+        playerController?.NotifyStraNormalAttackAnimation(playedComboStep);
     }
 
     // 特殊技A：JudgmentRay（1ヒット）

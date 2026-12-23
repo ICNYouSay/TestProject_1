@@ -1,3 +1,4 @@
+
 using Fusion;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -11,6 +12,8 @@ public class CailLogic : ICharacterLogic
     public SkillHitbox yburnHitbox;         // 特殊技B
     public SkillHitbox normalAttackHitbox;  // 通常攻撃
     private PlayerStatus playerStatus;      // プレイヤーのステータス管理
+
+    private PlayerController playerController;
 
     // 通常攻撃（3段コンボ）用変数
     private int comboStep = 0;              // 現在のコンボ段数（0: 未攻撃, 1: 1段目, 2: 2段目, 3: 3段目）
@@ -26,13 +29,15 @@ public class CailLogic : ICharacterLogic
         if (anim != null)
         {
             playerStatus = anim.transform.root.GetComponent<PlayerStatus>();
+            playerController = anim.transform.root.GetComponent<PlayerController>();
 
             _animator = anim.GetComponent<Animator>();
             if (_animator == null) _animator = anim.GetComponentInChildren<Animator>();
             if (_animator == null) _animator = anim.transform.root.GetComponentInChildren<Animator>();
 
             // ヒットボックス
-            SkillHitbox[] hitboxes = anim.transform.root.GetComponentsInChildren<SkillHitbox>(true);
+            SkillHitbox[] hitboxes =
+                anim.transform.root.GetComponentsInChildren<SkillHitbox>(true);
 
             foreach (var hb in hitboxes)
             {
@@ -59,13 +64,20 @@ public class CailLogic : ICharacterLogic
 
         lastAttackTime = Time.time;
         comboStep++;
+
         if (comboStep > 3) comboStep = 1;
 
-        // Triggerを鳴らす（前回の余分なTriggerが残らないようにResetしてからSetする）
+        // 通常攻撃アニメーションの再生
         if (_animator != null)
         {
             _animator.ResetTrigger("Attack");
             _animator.SetTrigger("Attack");
+
+            Debug.Log("【Cail】Attack Trigger送信");
+        }
+        else
+        {
+            Debug.LogError("【Cail】Animatorが取得できていません！");
         }
 
         // 段数に応じた当たり判定と硬直時間を出す
@@ -73,23 +85,40 @@ public class CailLogic : ICharacterLogic
         {
             case 1:
                 Debug.Log("【通常攻撃 1段目】");
-                if (normalAttackHitbox != null) normalAttackHitbox.TriggerHitbox(50, 0.2f, 0.2f);
-                nextAttackTime = Time.time + 0.15f; // 1段目の硬直時間
+
+                if (normalAttackHitbox != null)
+                    normalAttackHitbox.TriggerHitbox(50, 0.2f, 0.2f);
+
+                nextAttackTime = Time.time + 0.15f;
                 break;
+
             case 2:
                 Debug.Log("【通常攻撃 2段目】");
-                if (normalAttackHitbox != null) normalAttackHitbox.TriggerHitbox(70, 0.2f, 0.2f);
-                nextAttackTime = Time.time + 0.15f; // 2段目の硬直時間
+
+                if (normalAttackHitbox != null)
+                    normalAttackHitbox.TriggerHitbox(70, 0.2f, 0.2f);
+
+                nextAttackTime = Time.time + 0.15f;
                 break;
+
             case 3:
                 Debug.Log("【通常攻撃 3段目フィニッシュ！】");
-                if (normalAttackHitbox != null) normalAttackHitbox.TriggerHitbox(150, 0.3f, 0.3f);
-                nextAttackTime = Time.time + 0.5f; // 3段目終わりの長めの硬直
+
+                if (normalAttackHitbox != null)
+                    normalAttackHitbox.TriggerHitbox(150, 0.3f, 0.3f);
+
+                nextAttackTime = Time.time + 0.5f;
                 comboStep = 0;
                 break;
         }
 
-        _animator.SetBool("CanWalk", true);
+        if (_animator != null)
+        {
+            _animator.SetBool("CanWalk", true);
+        }
+
+        // ネットワーク上の他プレイヤーにも攻撃を通知
+        playerController?.NotifyNormalAttackAnimation();
     }
 
     // 特殊技Aの処理
