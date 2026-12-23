@@ -5544,8 +5544,8 @@ GameObject:
   - component: {fileID: 1866757954}
   - component: {fileID: 1866757953}
   m_Layer: 0
-  m_Name: Image
-  m_TagString: Untagged
+  m_Name: Cursor
+  m_TagString: Cursor
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

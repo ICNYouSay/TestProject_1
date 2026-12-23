@@ -12,6 +12,7 @@ TagManager:
   - AbilityChangeButton
   - HPBarFill
   - AbilityChoiceUI
+  - Cursor
   layers:
   - Default
   - TransparentFX
