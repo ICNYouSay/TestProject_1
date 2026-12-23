@@ -328,7 +328,7 @@ PrefabInstance:
     - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
       propertyPath: enemyPrefab
       value: 
-      objectReference: {fileID: 7672473388129497341, guid: 5f8c2de4d1e53c94ea35ece6ec8092bc, type: 3}
+      objectReference: {fileID: 5265314630100476283, guid: 1e550359a42f2cc47922466959276cf4, type: 3}
     - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
       propertyPath: EnemySpawnPrefab
       value: 
@@ -1491,7 +1491,7 @@ Transform:
   m_GameObject: {fileID: 588437670}
   serializedVersion: 2
   m_LocalRotation: {x: 0.05966477, y: 0.42918053, z: -0.028362045, w: 0.9007995}
-  m_LocalPosition: {x: -41.27, y: -0.120000005, z: 75.02}
+  m_LocalPosition: {x: -43, y: -0.120000005, z: 61.379997}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1570,7 +1570,7 @@ PrefabInstance:
     - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
       propertyPath: enemyPrefab
       value: 
-      objectReference: {fileID: 7672473388129497341, guid: 5f8c2de4d1e53c94ea35ece6ec8092bc, type: 3}
+      objectReference: {fileID: 5265314630100476283, guid: 1e550359a42f2cc47922466959276cf4, type: 3}
     - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
       propertyPath: EnemySpawnPrefab
       value: 
@@ -2222,7 +2222,7 @@ PrefabInstance:
     - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
       propertyPath: enemyPrefab
       value: 
-      objectReference: {fileID: 7672473388129497341, guid: 5f8c2de4d1e53c94ea35ece6ec8092bc, type: 3}
+      objectReference: {fileID: 5265314630100476283, guid: 1e550359a42f2cc47922466959276cf4, type: 3}
     - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
       propertyPath: EnemySpawnPrefab
       value: 
@@ -2836,7 +2836,7 @@ PrefabInstance:
     - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
       propertyPath: enemyPrefab
       value: 
-      objectReference: {fileID: 7672473388129497341, guid: 5f8c2de4d1e53c94ea35ece6ec8092bc, type: 3}
+      objectReference: {fileID: 5265314630100476283, guid: 1e550359a42f2cc47922466959276cf4, type: 3}
     - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
       propertyPath: EnemySpawnPrefab
       value: 
@@ -3089,7 +3089,7 @@ PrefabInstance:
     - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
       propertyPath: enemyPrefab
       value: 
-      objectReference: {fileID: 7672473388129497341, guid: 5f8c2de4d1e53c94ea35ece6ec8092bc, type: 3}
+      objectReference: {fileID: 5265314630100476283, guid: 1e550359a42f2cc47922466959276cf4, type: 3}
     - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
       propertyPath: EnemySpawnPrefab
       value: 
@@ -5693,7 +5693,7 @@ Transform:
   m_GameObject: {fileID: 1874011458}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -18.87, y: -1.65, z: 51.44}
+  m_LocalPosition: {x: -20.6, y: -1.65, z: 37.8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -5917,7 +5917,7 @@ MonoBehaviour:
   clawWarningRenderer: {fileID: 2108351730}
   breathWarningRenderer: {fileID: 1603621003}
   shotWarningRenderer: {fileID: 1767499670}
-  beamWarningRenderer: {fileID: 0}
+  beamWarningRenderer: {fileID: 848517890}
   rushWarningRenderer: {fileID: 1302967044}
   minAlpha: 0.15
   maxAlpha: 0.5
