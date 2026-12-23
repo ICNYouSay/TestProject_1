@@ -15,6 +15,8 @@ public class GameStart : MonoBehaviour
     {
         // Timeline終了時に呼ばれるイベントを登録
         fadeOutDirector.stopped += OnFadeFinished;
+
+        SoundManager.Instance.PlayBGM("Title");
     }
 
     private void OnDestroy()
@@ -43,5 +45,6 @@ public class GameStart : MonoBehaviour
     private void OnFadeFinished(PlayableDirector director)
     {
         SceneManager.LoadScene("CharacterSelectScene");
+        SoundManager.Instance.StopBGM();
     }
 }
