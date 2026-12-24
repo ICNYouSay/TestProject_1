@@ -134,7 +134,7 @@ public abstract class EnemyBase : MonoBehaviour
         ApplyDamage(damage, attackerStatus);
     }
 
-    // 実際のダメージ・死亡処理
+    // 実際のダメージ処理
     private void ApplyDamage(int damage, PlayerStatus attackerStatus)
     {
         // すでに死亡処理済みなら何もしない
@@ -207,73 +207,97 @@ public abstract class EnemyBase : MonoBehaviour
         // HPが0以下になったら
         if (enemyStatus.IsDead())
         {
-            // 報酬・死亡処理の二重実行防止
-            rewardProcessed = true;
-
-            // ゴブリンを倒した場合、ストラのパッシブを発動
-            if (this is GoblinEnemy && attackerStatus != null)
-            {
-                StraPassive straPassive =
-                    attackerStatus.GetComponent<StraPassive>();
-
-                if (straPassive == null)
-                {
-                    straPassive =
-                        attackerStatus.GetComponentInChildren<StraPassive>(true);
-                }
-
-                if (straPassive != null)
-                {
-                    straPassive.RegisterGoblinKill();
-                }
-            }
-
-            // 攻撃者にパワーを付与
-            if (attackerStatus != null)
-            {
-                attackerStatus.AddPower(enemyStatus.GivePower);
-
-                Debug.Log(
-                    $"【敵撃破報酬】{attackerStatus.gameObject.name} に " +
-                    $"{enemyStatus.GivePower} パワーを付与しました。"
-                );
-            }
-            else
-            {
-                Debug.LogWarning(
-                    $"【敵撃破報酬】攻撃者のPlayerStatusが取得できませんでした。敵：{gameObject.name}"
-                );
-            }
-
-            ChangeState(dyingState);
-
-            // ボスの場合は消滅処理を自分で管理させるためにスキップする
-            if (this is BossEnemy)
-            {
-                Debug.Log("ボス死亡ステートへ移行。消滅はボス側で行います。");
-                return;
-            }
-
-            // 雑魚敵はここから下の即消滅処理を行う
-            Collider[] colliders = GetComponentsInChildren<Collider>();
-            foreach (var col in colliders) col.enabled = false;
-
-            Renderer[] renderers = GetComponentsInChildren<Renderer>();
-            foreach (var ren in renderers) ren.enabled = false;
-
-            var netObj = GetComponentInParent<NetworkObject>();
-
-            if (netObj != null && netObj.Runner != null)
-            {
-                netObj.Runner.Despawn(netObj);
-            }
-            else
-            {
-                Destroy(this.gameObject);
-            }
-
-            Debug.Log($"【完全消滅】{gameObject.name} を消去しました！");
+            ProcessDeath(attackerStatus);
         }
+    }
+
+    // 場外落下など、強制的に死亡させる処理
+    public void ForceDeath()
+    {
+        NetworkObject netObj = GetComponentInParent<NetworkObject>();
+
+        if (netObj == null || !netObj.HasStateAuthority)
+            return;
+
+        if (rewardProcessed || enemyStatus == null || enemyStatus.IsDead())
+            return;
+
+        // 防御力を無視してHPを0にする
+        enemyStatus.ForceDeath();
+
+        // 攻撃者なしで死亡処理を実行
+        ProcessDeath(null);
+    }
+
+    // 共通の死亡処理
+    private void ProcessDeath(PlayerStatus attackerStatus)
+    {
+        // 二重実行防止
+        if (rewardProcessed)
+            return;
+
+        rewardProcessed = true;
+
+        // ゴブリンを倒した場合、ストラのパッシブを発動
+        // 場外落下ではattackerStatusがnullなので発動しない
+        if (this is GoblinEnemy && attackerStatus != null)
+        {
+            StraPassive straPassive =
+                attackerStatus.GetComponent<StraPassive>();
+
+            if (straPassive == null)
+            {
+                straPassive =
+                    attackerStatus.GetComponentInChildren<StraPassive>(true);
+            }
+
+            if (straPassive != null)
+            {
+                straPassive.RegisterGoblinKill();
+            }
+        }
+
+        // 攻撃者にパワーを付与
+        if (attackerStatus != null)
+        {
+            attackerStatus.AddPower(enemyStatus.GivePower);
+
+            Debug.Log(
+                $"【敵撃破報酬】{attackerStatus.gameObject.name} に " +
+                $"{enemyStatus.GivePower} パワーを付与しました。"
+            );
+        }
+
+        ChangeState(dyingState);
+
+        // ボスの場合は消滅処理を自分で管理させるためにスキップする
+        if (this is BossEnemy)
+        {
+            Debug.Log("ボス死亡ステートへ移行。消滅はボス側で行います。");
+            return;
+        }
+
+        // 雑魚敵はここから下の即消滅処理を行う
+        Collider[] colliders = GetComponentsInChildren<Collider>();
+        foreach (var col in colliders)
+            col.enabled = false;
+
+        Renderer[] renderers = GetComponentsInChildren<Renderer>();
+        foreach (var ren in renderers)
+            ren.enabled = false;
+
+        var netObj = GetComponentInParent<NetworkObject>();
+
+        if (netObj != null && netObj.Runner != null)
+        {
+            netObj.Runner.Despawn(netObj);
+        }
+        else
+        {
+            Destroy(this.gameObject);
+        }
+
+        Debug.Log($"【完全消滅】{gameObject.name} を消去しました！");
     }
 
     //体力が0かどうかを判定する関数

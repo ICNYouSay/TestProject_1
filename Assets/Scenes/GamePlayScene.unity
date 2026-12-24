@@ -330,6 +330,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 5265314630100476283, guid: 1e550359a42f2cc47922466959276cf4, type: 3}
     - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
+      propertyPath: respawnTime
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
       propertyPath: EnemySpawnPrefab
       value: 
       objectReference: {fileID: 6211397597478736764, guid: 8ac6ce16c1cf731438b5a0d6df7f4148, type: 3}
@@ -1572,6 +1576,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 5265314630100476283, guid: 1e550359a42f2cc47922466959276cf4, type: 3}
     - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
+      propertyPath: respawnTime
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
       propertyPath: EnemySpawnPrefab
       value: 
       objectReference: {fileID: 6211397597478736764, guid: 8ac6ce16c1cf731438b5a0d6df7f4148, type: 3}
@@ -2224,6 +2232,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 5265314630100476283, guid: 1e550359a42f2cc47922466959276cf4, type: 3}
     - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
+      propertyPath: respawnTime
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
       propertyPath: EnemySpawnPrefab
       value: 
       objectReference: {fileID: 6211397597478736764, guid: 8ac6ce16c1cf731438b5a0d6df7f4148, type: 3}
@@ -2838,6 +2850,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 5265314630100476283, guid: 1e550359a42f2cc47922466959276cf4, type: 3}
     - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
+      propertyPath: respawnTime
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
       propertyPath: EnemySpawnPrefab
       value: 
       objectReference: {fileID: 6211397597478736764, guid: 8ac6ce16c1cf731438b5a0d6df7f4148, type: 3}
@@ -3090,6 +3106,10 @@ PrefabInstance:
       propertyPath: enemyPrefab
       value: 
       objectReference: {fileID: 5265314630100476283, guid: 1e550359a42f2cc47922466959276cf4, type: 3}
+    - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
+      propertyPath: respawnTime
+      value: 20
+      objectReference: {fileID: 0}
     - target: {fileID: 2291817732103794190, guid: c66fdfaeac444cb4da048e24aa443194, type: 3}
       propertyPath: EnemySpawnPrefab
       value: 
