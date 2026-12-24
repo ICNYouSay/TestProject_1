@@ -144,7 +144,7 @@ public abstract class EnemyBase : MonoBehaviour
         }
 
         // カイルのパッシブ倍率を取得
-        float passiveMultiplier = 1.0f;
+        float cailPassiveMultiplier = 1.0f;
 
         if (attackerStatus != null)
         {
@@ -159,12 +159,37 @@ public abstract class EnemyBase : MonoBehaviour
 
             if (passive != null)
             {
-                passiveMultiplier = passive.GetDamageMultiplier();
+                cailPassiveMultiplier = passive.GetDamageMultiplier();
+            }
+        }
+
+        // ストラのパッシブ倍率を取得
+        float straPassiveMultiplier = 1.0f;
+
+        if (attackerStatus != null)
+        {
+            StraPassive straPassive =
+                attackerStatus.GetComponent<StraPassive>();
+
+            if (straPassive == null)
+            {
+                straPassive =
+                    attackerStatus.GetComponentInChildren<StraPassive>(true);
+            }
+
+            if (straPassive != null)
+            {
+                straPassiveMultiplier =
+                    straPassive.GetDamageMultiplier();
             }
         }
 
         // パッシブ倍率を適用
-        int finalDamage = Mathf.RoundToInt(damage * passiveMultiplier);
+        int finalDamage = Mathf.RoundToInt(
+            damage *
+            cailPassiveMultiplier *
+            straPassiveMultiplier
+        );
 
         enemyStatus.TakeDamage(finalDamage);
 
@@ -184,6 +209,24 @@ public abstract class EnemyBase : MonoBehaviour
         {
             // 報酬・死亡処理の二重実行防止
             rewardProcessed = true;
+
+            // ゴブリンを倒した場合、ストラのパッシブを発動
+            if (this is GoblinEnemy && attackerStatus != null)
+            {
+                StraPassive straPassive =
+                    attackerStatus.GetComponent<StraPassive>();
+
+                if (straPassive == null)
+                {
+                    straPassive =
+                        attackerStatus.GetComponentInChildren<StraPassive>(true);
+                }
+
+                if (straPassive != null)
+                {
+                    straPassive.RegisterGoblinKill();
+                }
+            }
 
             // 攻撃者にパワーを付与
             if (attackerStatus != null)

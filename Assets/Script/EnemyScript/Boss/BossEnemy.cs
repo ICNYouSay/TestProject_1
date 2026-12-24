@@ -296,8 +296,6 @@ public class BossEnemy : EnemyBase
         return ApplyDamage(damage, isSkill, attacker);
     }
 
-
-
     // ダメージ処理
     private bool ApplyDamage(
         int damage,
@@ -370,12 +368,31 @@ public class BossEnemy : EnemyBase
                 michaelPassive.GetDamageMultiplier(bossStatus);
         }
 
+        // ストラのパッシブ倍率を取得
+        float straPassiveMultiplier = 1.0f;
+
+        StraPassive straPassive =
+            attacker.GetComponent<StraPassive>();
+
+        if (straPassive == null)
+        {
+            straPassive =
+                attacker.GetComponentInChildren<StraPassive>(true);
+        }
+
+        if (straPassive != null)
+        {
+            straPassiveMultiplier =
+                straPassive.GetDamageMultiplier();
+        }
+
         // パワー倍率とパッシブ倍率を適用
         int finalDamage = Mathf.RoundToInt(
             damage *
             powerMultiplier *
             cailPassiveMultiplier *
-            michaelPassiveMultiplier
+            michaelPassiveMultiplier *
+            straPassiveMultiplier
         );
 
         Debug.Log(
@@ -388,6 +405,10 @@ public class BossEnemy : EnemyBase
 
         Debug.Log(
             $"【マイケルパッシブ倍率】{michaelPassiveMultiplier:F2}倍"
+        );
+
+        Debug.Log(
+            $"【ストラパッシブ倍率】{straPassiveMultiplier:F2}倍"
         );
 
         Debug.Log(

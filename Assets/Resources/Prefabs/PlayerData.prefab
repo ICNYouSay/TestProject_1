@@ -21,6 +21,7 @@ GameObject:
   - component: {fileID: -701105215781097211}
   - component: {fileID: -4893061116751111677}
   - component: {fileID: -8216654291130617511}
+  - component: {fileID: 3062550144015585462}
   m_Layer: 0
   m_Name: PlayerData
   m_TagString: Player
@@ -149,6 +150,7 @@ MonoBehaviour:
   - {fileID: 929106554212620687}
   - {fileID: -701105215781097211}
   - {fileID: -4893061116751111677}
+  - {fileID: 3062550144015585462}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &5196148582981620815
 MonoBehaviour:
@@ -275,3 +277,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83d963e90bc68584a9995f74974700d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MichaelPassive
+--- !u!114 &3062550144015585462
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2781576142622538108}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df40d82a1f7d6504695c217f3b49fa65, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StraPassive
+  _GoblinKillCount: 0
