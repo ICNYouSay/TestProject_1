@@ -113,13 +113,16 @@ public class CharacterSelectUIManager : MonoBehaviour
 
 	void Start()
 	{
-		ClearUI();
+
+        ClearUI();
 		SelectCharacter(0);
 
 		fadeImage.transform.SetAsFirstSibling(); // フェード用Imageを最前面に移動
 
 		// Timeline終了時に呼ばれるイベントを登録
 		fadeOutDirector.stopped += OnFadeFinished;
+
+
 	}
 
 	private void OnDestroy()
@@ -490,5 +493,7 @@ public class CharacterSelectUIManager : MonoBehaviour
 		// 何もメニューを開いていない状態(ボタンのテキストが出撃になっている状態)ならゲームシーンに遷移する
 		SceneManager.LoadScene("GamePlayScene");
 
-	}
+		SoundManager.Instance.ChangeBGM("GamePlay_1");
+
+    }
 }

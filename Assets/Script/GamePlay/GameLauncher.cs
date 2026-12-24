@@ -87,6 +87,9 @@ public class GameLauncher : MonoBehaviour, INetworkRunnerCallbacks
 
         // リザルトシーンへ遷移
         UnityEngine.SceneManagement.SceneManager.LoadScene("ResultScene");
+
+        //BGM停止
+        SoundManager.Instance.ChangeBGM("Result");
     }
 
     public void OnSessionListUpdated(NetworkRunner runner, List<SessionInfo> sessionList)

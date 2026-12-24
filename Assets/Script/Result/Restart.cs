@@ -17,6 +17,7 @@ public class Restart : MonoBehaviour
 	{
         // Timeline終了時に呼ばれるイベントを登録
         fadeOutDirector.stopped += OnFadeFinished;
+
     }
 
     private void OnDestroy()
@@ -46,6 +47,9 @@ public class Restart : MonoBehaviour
     private void OnFadeFinished(PlayableDirector director)
     {
         SceneManager.LoadScene("TitleScene");
+
+        //BGM変更
+        SoundManager.Instance.ChangeBGM("Title");
     }
 
 }

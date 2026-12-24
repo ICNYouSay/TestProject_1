@@ -300,4 +300,10 @@ public class SoundManager : MonoBehaviour
         return JsonUtility.FromJson<AudioConfig>(text);
     }
 
+    //BGM‚ªÄ¶’†‚©‚Ç‚¤‚©
+    public bool IsBGMPlaying()
+    {
+        return bgmSource.isPlaying;
+    }
+
 }

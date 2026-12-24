@@ -437,6 +437,9 @@ public class BossEnemy : EnemyBase
         Debug.Log("ボスのHPが半分を切った！第2形態に突入！");
 
         moveSpeed += 3.0f;
+
+        //BGMM変更
+        SoundManager.Instance.ChangeBGM("GamePlay_2");
     }
 
     // 移動停止
