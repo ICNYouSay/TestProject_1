@@ -1,38 +1,45 @@
+
 using Fusion;
 using Fusion.Sockets;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-
 public class GameLauncher : MonoBehaviour, INetworkRunnerCallbacks
 {
     [Header("ボスの参照")]
     // ボス
-    [SerializeField] private BossEnemy bossEnemy; 　　　　
+    [SerializeField] private BossEnemy bossEnemy;
+
     // 多重遷移の防止
-    private bool hasTransitioned = false;        　　　　 
+    private bool hasTransitioned = false;
 
     private NetworkRunner runner;
+
     // 取得した最新の部屋一覧を保持しておくリスト
     private List<SessionInfo> _cachedSessionList = new List<SessionInfo>();
 
-    private async void Start()
-	{
+    // ボス討伐タイマー
+    private double bossTimerStartTime = 0.0;
+    private bool isBossTimerStarted = false;
 
-		// NetworkRunnerを生成してゲーム部屋を開始
-		runner = gameObject.AddComponent<NetworkRunner>();
+    private async void Start()
+    {
+        // NetworkRunnerを生成してゲーム部屋を開始
+        runner = gameObject.AddComponent<NetworkRunner>();
+
+        // NetworkRunnerのコールバックを登録
+        runner.AddCallbacks(this);
 
         var result = await runner.JoinSessionLobby(SessionLobby.Shared);
-
     }
-
 
     private void Update()
     {
         if (Input.GetKeyDown(KeyCode.R))
         {
             GameObject[] data = GameObject.FindGameObjectsWithTag("Player");
+
             // プレイヤーデータを削除
             for (int i = 0; i < data.Length; i++)
             {
@@ -40,7 +47,11 @@ public class GameLauncher : MonoBehaviour, INetworkRunnerCallbacks
                 Destroy(data[i]);
             }
 
-            runner.Shutdown();
+            if (runner != null)
+            {
+                runner.Shutdown();
+            }
+
             // リザルトシーンへ遷移
             UnityEngine.SceneManagement.SceneManager.LoadScene("ResultScene");
         }
@@ -52,6 +63,19 @@ public class GameLauncher : MonoBehaviour, INetworkRunnerCallbacks
         // 多重実行防止
         if (hasTransitioned) return;
         hasTransitioned = true;
+
+        // ボス討伐時間を保存
+        if (isBossTimerStarted && runner != null)
+        {
+            double elapsedTime = runner.SimulationTime - bossTimerStartTime;
+
+            GameData.BossDefeatTime = Mathf.Max(0f, (float)elapsedTime);
+            GameData.IsBossDefeated = true;
+
+            isBossTimerStarted = false;
+
+            Debug.Log($"ボス討伐時間：{GameData.BossDefeatTime:F2}秒");
+        }
 
         Debug.Log("GameLauncher：ボス撃破の通知を受信しました！リザルトへ移行します。");
 
@@ -74,6 +98,7 @@ public class GameLauncher : MonoBehaviour, INetworkRunnerCallbacks
     public async void JoinOrCreateRoom(string roomName)
     {
         GameData.UIActive = false;
+
         await runner.StartGame(new StartGameArgs
         {
             GameMode = GameMode.Shared, // 共有モード
@@ -101,6 +126,22 @@ public class GameLauncher : MonoBehaviour, INetworkRunnerCallbacks
         JoinOrCreateRoom($"Room_{UnityEngine.Random.Range(1000, 9999)}");
     }
 
+    // シーン読み込み完了時
+    public void OnSceneLoadDone(NetworkRunner runner)
+    {
+        // 討伐時間を初期化
+        GameData.BossDefeatTime = 0f;
+        GameData.IsBossDefeated = false;
+
+        // タイマー開始
+        bossTimerStartTime = runner.SimulationTime;
+        isBossTimerStarted = true;
+
+        Debug.Log("ボス討伐タイマー開始！");
+    }
+
+    public void OnSceneLoadStart(NetworkRunner runner) { }
+
     // --- 以下、INetworkRunnerCallbacks の必須メソッド（未使用なら空でOK） ---
     public void OnPlayerJoined(NetworkRunner runner, PlayerRef player) { }
     public void OnPlayerLeft(NetworkRunner runner, PlayerRef player) { }
@@ -116,8 +157,6 @@ public class GameLauncher : MonoBehaviour, INetworkRunnerCallbacks
     public void OnHostMigration(NetworkRunner runner, HostMigrationToken hostMigrationToken) { }
     public void OnReliableDataReceived(NetworkRunner runner, PlayerRef player, ReliableKey key, System.ArraySegment<byte> data) { }
     public void OnReliableDataProgress(NetworkRunner runner, PlayerRef player, ReliableKey key, float progress) { }
-    public void OnSceneLoadDone(NetworkRunner runner) { }
-    public void OnSceneLoadStart(NetworkRunner runner) { }
     public void OnObjectExitAOI(NetworkRunner runner, NetworkObject obj, PlayerRef player) { }
     public void OnObjectEnterAOI(NetworkRunner runner, NetworkObject obj, PlayerRef player) { }
 
