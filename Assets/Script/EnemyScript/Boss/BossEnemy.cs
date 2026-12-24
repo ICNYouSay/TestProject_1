@@ -299,7 +299,6 @@ public class BossEnemy : EnemyBase
         return ApplyDamage(damage, isSkill, attacker);
     }
 
-
     // ダメージ処理
     private bool ApplyDamage(
         int damage,
@@ -337,25 +336,66 @@ public class BossEnemy : EnemyBase
         float powerMultiplier = attacker.Power / basePower;
 
         // カイルのパッシブ倍率を取得
-        float passiveMultiplier = 1.0f;
+        float cailPassiveMultiplier = 1.0f;
 
-        CailPassive passive =
+        CailPassive cailPassive =
             attacker.GetComponent<CailPassive>();
 
-        if (passive == null)
+        if (cailPassive == null)
         {
-            passive =
+            cailPassive =
                 attacker.GetComponentInChildren<CailPassive>(true);
         }
 
-        if (passive != null)
+        if (cailPassive != null)
         {
-            passiveMultiplier = passive.GetDamageMultiplier();
+            cailPassiveMultiplier =
+                cailPassive.GetDamageMultiplier();
+        }
+
+        // マイケルのパッシブ倍率を取得
+        float michaelPassiveMultiplier = 1.0f;
+
+        MichaelPassive michaelPassive =
+            attacker.GetComponent<MichaelPassive>();
+
+        if (michaelPassive == null)
+        {
+            michaelPassive =
+                attacker.GetComponentInChildren<MichaelPassive>(true);
+        }
+
+        if (michaelPassive != null)
+        {
+            michaelPassiveMultiplier =
+                michaelPassive.GetDamageMultiplier(bossStatus);
+        }
+
+        // ストラのパッシブ倍率を取得
+        float straPassiveMultiplier = 1.0f;
+
+        StraPassive straPassive =
+            attacker.GetComponent<StraPassive>();
+
+        if (straPassive == null)
+        {
+            straPassive =
+                attacker.GetComponentInChildren<StraPassive>(true);
+        }
+
+        if (straPassive != null)
+        {
+            straPassiveMultiplier =
+                straPassive.GetDamageMultiplier();
         }
 
         // パワー倍率とパッシブ倍率を適用
         int finalDamage = Mathf.RoundToInt(
-            damage * powerMultiplier * passiveMultiplier
+            damage *
+            powerMultiplier *
+            cailPassiveMultiplier *
+            michaelPassiveMultiplier *
+            straPassiveMultiplier
         );
 
         Debug.Log(
@@ -363,7 +403,15 @@ public class BossEnemy : EnemyBase
         );
 
         Debug.Log(
-            $"【パッシブ倍率】{passiveMultiplier:F2}倍"
+            $"【カイルパッシブ倍率】{cailPassiveMultiplier:F2}倍"
+        );
+
+        Debug.Log(
+            $"【マイケルパッシブ倍率】{michaelPassiveMultiplier:F2}倍"
+        );
+
+        Debug.Log(
+            $"【ストラパッシブ倍率】{straPassiveMultiplier:F2}倍"
         );
 
         Debug.Log(
@@ -405,7 +453,6 @@ public class BossEnemy : EnemyBase
 
         return true;
     }
-
 
     // 第2形態に移行するときの処理
     private void TriggerPhase2()

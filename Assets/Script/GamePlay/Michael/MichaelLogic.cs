@@ -115,7 +115,7 @@ public class MichaelLogic : ICharacterLogic
 
         if (straightHitbox != null)
         {
-            straightHitbox.TriggerSkillHitbox(600, 2.75f, 0.4f);
+            straightHitbox.TriggerSkillHitbox(800, 2.75f, 0.4f);
         }
     }
 

@@ -34,6 +34,12 @@ public class GoblinEnemy : SoldierEnemy
     [SerializeField]
     private float attackDuration = 0.67f;
 
+    [Header("場外判定")]
+    [SerializeField]
+    private float outOfBoundsY = -5f;
+
+    private bool outOfBoundsProcessed = false;
+
     private Vector3 homePosition;
     private Transform targetPlayer;
     private float networkDeltaTime;
@@ -51,6 +57,7 @@ public class GoblinEnemy : SoldierEnemy
     public float AttackDuration => attackDuration;
     public float NetworkDeltaTime => networkDeltaTime;
 
+    private bool outOfBoundsLogged = false;
     protected override void Awake()
     {
         base.Awake();
@@ -86,11 +93,80 @@ public class GoblinEnemy : SoldierEnemy
     // FusionのネットワークTickから呼び出す
     public void NetworkTick(float deltaTime)
     {
+        // 場外判定
+        if (CheckOutOfBounds())
+            return;
+
         networkDeltaTime = deltaTime;
 
         stateMachine.Update(this);
         stateMachine.FixedUpdate(this);
     }
+
+
+    // 場外判定
+    private bool CheckOutOfBounds()
+    {
+        // すでに死亡処理が完了している場合
+        if (outOfBoundsProcessed)
+            return true;
+
+        // ネットワークオブジェクトを取得
+        NetworkObject netObj =
+            GetComponentInParent<NetworkObject>();
+
+        // StateAuthority以外では処理しない
+        if (netObj == null || !netObj.HasStateAuthority)
+            return false;
+
+        // 指定した高さより上なら問題なし
+        if (transform.position.y > outOfBoundsY)
+            return false;
+
+        // 場外に落ちたことを最初の1回だけログ出力
+        if (!outOfBoundsLogged)
+        {
+            Debug.LogWarning(
+                $"【ゴブリン場外判定】{gameObject.name} " +
+                $"Y座標={transform.position.y:F2} / " +
+                $"判定値={outOfBoundsY}"
+            );
+
+            outOfBoundsLogged = true;
+        }
+
+        // EnemyStatusがない場合
+        if (enemyStatus == null)
+        {
+            Debug.LogError(
+                "【ゴブリン場外判定】EnemyStatusがありません！"
+            );
+
+            return true;
+        }
+
+        // すでに死亡している場合
+        if (enemyStatus.IsDead())
+        {
+            outOfBoundsProcessed = true;
+            return true;
+        }
+
+        // 防御力を無視して強制死亡
+        ForceDeath();
+
+        if (enemyStatus.IsDead())
+        {
+            outOfBoundsProcessed = true;
+
+            Debug.Log(
+                $"【ゴブリン場外処理完了】{gameObject.name} を死亡扱いにしました。"
+            );
+        }
+
+        return true;
+    }
+
 
     // Unity標準Updateによる二重実行を防止
     protected override void Update()

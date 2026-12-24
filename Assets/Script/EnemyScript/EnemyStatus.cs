@@ -124,6 +124,26 @@ public class EnemyStatus : NetworkBehaviour
     }
 
     //--------------------
+    // ‹­§€–Si–hŒä—Í‚ğ–³‹j
+    //--------------------
+    public void ForceDeath()
+    {
+        if (Object == null || !Object.HasStateAuthority)
+            return;
+
+        if (IsDead())
+            return;
+
+        CurrentHP = 0;
+
+        Debug.Log(
+            $"y“G‹­§€–Sz{gameObject.name} HP‚ğ0‚É‚µ‚Ü‚µ‚½B"
+        );
+
+        OnDamage?.Invoke(0);
+    }
+
+    //--------------------
     // ‰ñ•œ
     //--------------------
     public void Heal(float healAmount)
