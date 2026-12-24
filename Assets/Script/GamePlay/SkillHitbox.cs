@@ -31,6 +31,12 @@ public class SkillHitbox : MonoBehaviour
     // 今回の攻撃がスキルかどうか
     private bool isSkillAttack = false;
 
+    // カイルのパッシブ対象スキルかどうか
+    private bool isCailPassiveEligible = false;
+
+    // 今回の攻撃でパッシブを発動済みかどうか
+    private bool cailPassiveTriggeredThisCast = false;
+
     // 行動速度バフ用の倍率
     private float actionSpeedMultiplier = 1.0f;
 
@@ -38,6 +44,12 @@ public class SkillHitbox : MonoBehaviour
     public void SetActionSpeedMultiplier(float multiplier)
     {
         actionSpeedMultiplier = Mathf.Max(0.01f, multiplier);
+    }
+
+    // カイルのパッシブ対象スキルを設定
+    public void SetCailPassiveEligible(bool eligible)
+    {
+        isCailPassiveEligible = eligible;
     }
 
     void Awake()
@@ -86,6 +98,9 @@ public class SkillHitbox : MonoBehaviour
 
         hitEnemies.Clear();
 
+        // 攻撃ごとにパッシブ発動判定をリセット
+        cailPassiveTriggeredThisCast = false;
+
         float adjustedDelay = startDelay / actionSpeedMultiplier;
         float adjustedDuration = activeDuration / actionSpeedMultiplier;
 
@@ -112,6 +127,8 @@ public class SkillHitbox : MonoBehaviour
         isSkillAttack = true;
 
         hitEnemies.Clear();
+
+        cailPassiveTriggeredThisCast = false;
 
         attackDamage = damage;
 
@@ -305,8 +322,49 @@ public class SkillHitbox : MonoBehaviour
             enemy.TakeDamage(attackDamage, attackerStatus);
         }
 
+        // カイルのパッシブ判定
+        TryActivateCailPassive(attackerStatus);
+
         Debug.Log(
             $"【命中】{enemy.gameObject.name} に {attackDamage} ダメージ！"
         );
+    }
+
+    // カイルのパッシブを発動する
+    private void TryActivateCailPassive(PlayerStatus attackerStatus)
+    {
+        // 対象スキル以外では発動しない
+        if (!isCailPassiveEligible)
+            return;
+
+        // 同じ攻撃中に複数回発動させない
+        if (cailPassiveTriggeredThisCast)
+            return;
+
+        // スキル攻撃以外では発動しない
+        if (!isSkillAttack)
+            return;
+
+        // 攻撃者のStateAuthority側だけで発動する
+        if (!attackerStatus.Object.HasStateAuthority)
+            return;
+
+        CailPassive passive =
+            attackerStatus.GetComponent<CailPassive>();
+
+        if (passive == null)
+        {
+            passive =
+                attackerStatus.GetComponentInChildren<CailPassive>(true);
+        }
+
+        if (passive == null)
+        {
+            Debug.LogWarning("[SkillHitbox] CailPassiveが見つかりません！");
+            return;
+        }
+
+        cailPassiveTriggeredThisCast = true;
+        passive.ActivatePassive();
     }
 }
