@@ -91,6 +91,9 @@ public class BossEnemy : EnemyBase
 
     private bool isStarting = false;
 
+    // BGM変更済みかどうか
+    private bool phase2BGMChanged = false;
+
     protected override void Awake()
     {
         base.Awake();
@@ -413,7 +416,19 @@ public class BossEnemy : EnemyBase
         moveSpeed += 3.0f;
 
         //BGMM変更
-        SoundManager.Instance.ChangeBGM("GamePlay_2");
+        // 全プレイヤーのBGMを変更
+        RpcChangeBGM("GamePlay_2");
+    }
+
+    // 全クライアントのBGMを変更する
+    [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
+    private void RpcChangeBGM(string bgmName)
+    {
+        // SoundManagerが存在する場合のみ変更
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.ChangeBGM(bgmName);
+        }
     }
 
     // 移動停止
