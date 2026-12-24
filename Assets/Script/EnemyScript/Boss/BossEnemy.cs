@@ -296,6 +296,7 @@ public class BossEnemy : EnemyBase
         return ApplyDamage(damage, isSkill, attacker);
     }
 
+
     // ダメージ処理
     private bool ApplyDamage(
         int damage,
@@ -332,11 +333,34 @@ public class BossEnemy : EnemyBase
         // パワー1000を基準に攻撃倍率を計算
         float powerMultiplier = attacker.Power / basePower;
 
-        // 基礎ダメージにパワー倍率を適用
-        int finalDamage = Mathf.RoundToInt(damage * powerMultiplier);
+        // カイルのパッシブ倍率を取得
+        float passiveMultiplier = 1.0f;
+
+        CailPassive passive =
+            attacker.GetComponent<CailPassive>();
+
+        if (passive == null)
+        {
+            passive =
+                attacker.GetComponentInChildren<CailPassive>(true);
+        }
+
+        if (passive != null)
+        {
+            passiveMultiplier = passive.GetDamageMultiplier();
+        }
+
+        // パワー倍率とパッシブ倍率を適用
+        int finalDamage = Mathf.RoundToInt(
+            damage * powerMultiplier * passiveMultiplier
+        );
 
         Debug.Log(
             $"【パワー倍率】{attacker.Power} / {basePower} = {powerMultiplier:F2}倍"
+        );
+
+        Debug.Log(
+            $"【パッシブ倍率】{passiveMultiplier:F2}倍"
         );
 
         Debug.Log(
@@ -378,6 +402,7 @@ public class BossEnemy : EnemyBase
 
         return true;
     }
+
 
     // 第2形態に移行するときの処理
     private void TriggerPhase2()

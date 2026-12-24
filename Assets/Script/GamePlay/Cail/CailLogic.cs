@@ -45,6 +45,13 @@ public class CailLogic : ICharacterLogic
                 if (hb.gameObject.name == "Yburn_Hitbox") yburnHitbox = hb;
                 if (hb.gameObject.name == "Cail_Normal_Hitbox") normalAttackHitbox = hb;
             }
+
+            // カイルのパッシブ対象スキルを設定
+            if (gungnirHitbox != null)
+                gungnirHitbox.SetCailPassiveEligible(true);
+
+            if (yburnHitbox != null)
+                yburnHitbox.SetCailPassiveEligible(true);
         }
     }
 

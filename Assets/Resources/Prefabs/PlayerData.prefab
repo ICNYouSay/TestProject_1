@@ -19,6 +19,7 @@ GameObject:
   - component: {fileID: 8922268810441386383}
   - component: {fileID: 929106554212620687}
   - component: {fileID: -701105215781097211}
+  - component: {fileID: -4893061116751111677}
   m_Layer: 0
   m_Name: PlayerData
   m_TagString: Player
@@ -62,6 +63,8 @@ MonoBehaviour:
   modelContainer: {fileID: 3726127093229725856}
   playerController: {fileID: 866457387225006319}
   _SelectedCharacterID: 0
+  _IsCharacterSelected:
+    RawValue: 0
   EquippedAbilities:
   - {fileID: 0}
   - {fileID: 0}
@@ -109,6 +112,17 @@ MonoBehaviour:
   moveSpeed: 10
   turnSpeed: 5
   modelRotationOffset: 0
+  _NormalAttackSequence: 0
+  _CailSkillAnimationState: 0
+  _MichaelSkillAnimationState: 0
+  _StraNormalAttackSequence: 0
+  _StraNormalAttackComboStep: 0
+  _StraSkillAnimationSequence: 0
+  _StraSkillAnimationState: 0
+  _RapcaNormalAttackSequence: 0
+  _RapcaNormalAttackComboStep: 0
+  _RapcaSkillAnimationSequence: 0
+  _RapcaSkillAnimationState: 0
 --- !u!114 &2851591835344119872
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -133,6 +147,7 @@ MonoBehaviour:
   - {fileID: -945846137626508812}
   - {fileID: 929106554212620687}
   - {fileID: -701105215781097211}
+  - {fileID: -4893061116751111677}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &5196148582981620815
 MonoBehaviour:
@@ -233,3 +248,17 @@ MonoBehaviour:
   StateHashes: 
   TriggerHashes: 
   TotalWords: 0
+--- !u!114 &-4893061116751111677
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2781576142622538108}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c67da6b413af4784dba8d804db005d15, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CailPassive
+  attackMultiplier: 1.2
+  buffDuration: 15

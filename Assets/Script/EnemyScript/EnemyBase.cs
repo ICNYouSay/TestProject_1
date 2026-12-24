@@ -143,7 +143,30 @@ public abstract class EnemyBase : MonoBehaviour
             return;
         }
 
-        enemyStatus.TakeDamage(damage);
+        // カイルのパッシブ倍率を取得
+        float passiveMultiplier = 1.0f;
+
+        if (attackerStatus != null)
+        {
+            CailPassive passive =
+                attackerStatus.GetComponent<CailPassive>();
+
+            if (passive == null)
+            {
+                passive =
+                    attackerStatus.GetComponentInChildren<CailPassive>(true);
+            }
+
+            if (passive != null)
+            {
+                passiveMultiplier = passive.GetDamageMultiplier();
+            }
+        }
+
+        // パッシブ倍率を適用
+        int finalDamage = Mathf.RoundToInt(damage * passiveMultiplier);
+
+        enemyStatus.TakeDamage(finalDamage);
 
         if (HPBar != null)
         {
