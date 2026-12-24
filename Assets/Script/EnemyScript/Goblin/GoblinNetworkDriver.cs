@@ -15,10 +15,7 @@ public class GoblinNetworkDriver : NetworkBehaviour
     {
         goblin = GetComponent<GoblinEnemy>();
 
-        Debug.Log(
-            $"[GoblinDriver] Awake! " +
-            $"GoblinEnemy={(goblin != null ? "あり" : "なし")}"
-        );
+        // Debug.Log($"[GoblinDriver] Awake! " + $"GoblinEnemy={(goblin != null ? "あり" : "なし")}");
 
         awakeLogged = true;
     }
@@ -27,10 +24,7 @@ public class GoblinNetworkDriver : NetworkBehaviour
     {
         if (!tickLogged)
         {
-            Debug.Log(
-                $"[GoblinDriver] FixedUpdateNetwork実行！ " +
-                $"StateAuthority={Object.HasStateAuthority}"
-            );
+            // Debug.Log( $"[GoblinDriver] FixedUpdateNetwork実行！ " + $"StateAuthority={Object.HasStateAuthority}");
 
             tickLogged = true;
         }
@@ -40,7 +34,7 @@ public class GoblinNetworkDriver : NetworkBehaviour
 
         if (!authorityLogged)
         {
-            Debug.Log("[GoblinDriver] StateAuthority確認！");
+            // Debug.Log("[GoblinDriver] StateAuthority確認！");
             authorityLogged = true;
         }
 
@@ -49,7 +43,7 @@ public class GoblinNetworkDriver : NetworkBehaviour
 
         if (goblin == null)
         {
-            Debug.LogError("[GoblinDriver] GoblinEnemyが見つかりません！");
+            // Debug.LogError("[GoblinDriver] GoblinEnemyが見つかりません！");
             return;
         }
 
@@ -100,7 +94,7 @@ public class GoblinNetworkDriver : NetworkBehaviour
 
         if (goblin == null)
         {
-            Debug.LogError("[GoblinDriver] GoblinEnemyが見つかりません！");
+            // Debug.LogError("[GoblinDriver] GoblinEnemyが見つかりません！");
             return;
         }
 
@@ -109,7 +103,7 @@ public class GoblinNetworkDriver : NetworkBehaviour
 
         if (attackerStatus == null)
         {
-            Debug.LogWarning("[GoblinDriver] 攻撃者のPlayerStatusがありません！");
+            // Debug.LogWarning("[GoblinDriver] 攻撃者のPlayerStatusがありません！");
             return;
         }
 

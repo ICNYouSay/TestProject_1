@@ -9,7 +9,7 @@ public class GoblinChaseState : EnemyState
 
         if (goblin != null)
         {
-            Debug.Log($"[GoblinChase] 追跡Stateに入りました！ {goblin.name}");
+            // Debug.Log($"[GoblinChase] 追跡Stateに入りました！ {goblin.name}");
             goblin.PlayWalkAnimation();
         }
     }
@@ -21,7 +21,7 @@ public class GoblinChaseState : EnemyState
         if (goblin == null)
             return;
 
-        Debug.Log($"[GoblinChase] Update実行中：{goblin.name}");
+        // Debug.Log($"[GoblinChase] Update実行中：{goblin.name}");
 
         Transform target = goblin.FindNearestPlayer();
 
@@ -38,7 +38,7 @@ public class GoblinChaseState : EnemyState
         {
             goblin.transform.rotation = Quaternion.LookRotation(direction);
 
-            Debug.Log($"[GoblinChase] 移動方向={direction.normalized}");
+            // Debug.Log($"[GoblinChase] 移動方向={direction.normalized}");
 
             goblin.MoveNetwork(direction.normalized);
         }

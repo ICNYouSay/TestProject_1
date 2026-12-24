@@ -232,9 +232,7 @@ public class BossAttackWarning : NetworkBehaviour
 
         float remainingTime = timer.RemainingTime(Runner) ?? 0f;
 
-        Debug.Log(
-            $"yŒx•\¦’†z{renderer.name} / c‚èŠÔF{remainingTime:F2}•b"
-        );
+        // Debug.Log($"yŒx•\¦’†z{renderer.name} / c‚èŠÔF{remainingTime:F2}•b");
 
         // UŒ‚’¼‘O‚Í“_–Å‚ğ‘¬‚­‚·‚é
         float speedMultiplier =
