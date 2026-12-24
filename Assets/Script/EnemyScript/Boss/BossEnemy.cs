@@ -471,6 +471,8 @@ public class BossEnemy : EnemyBase
     [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
     private void RpcChangeBGM(string bgmName)
     {
+        Debug.Log($"RpcChangeBGM ŒÄ‚Ño‚µ : {bgmName}");
+
         // SoundManager‚ª‘¶İ‚·‚éê‡‚Ì‚İ•ÏX
         if (SoundManager.Instance != null)
         {
