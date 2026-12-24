@@ -237,10 +237,6 @@ public class GoblinEnemy : SoldierEnemy
         attackFinished = true;
     }
 
-    //=================================
-    // アニメーション
-    //=================================
-
     // 移動状態をAnimatorに反映
     private void SetMovingAnimation(bool isMoving)
     {
@@ -268,16 +264,15 @@ public class GoblinEnemy : SoldierEnemy
     // 攻撃アニメーション
     public override void PlayAttackAnimation()
     {
-        if (animator != null)
+        if (networkMecanimAnimator != null)
+        {
+            // Fusion経由で攻撃アニメーションを同期
+            networkMecanimAnimator.SetTrigger(attackTriggerName);
+        }
+        else if (animator != null)
         {
             animator.ResetTrigger(attackTriggerName);
             animator.SetTrigger(attackTriggerName);
-        }
-
-        if (networkMecanimAnimator != null)
-        {
-            // Fusion経由でも同期させる
-            networkMecanimAnimator.SetTrigger(attackTriggerName);
         }
     }
 }
